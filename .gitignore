@@ -8,3 +8,4 @@ secrets/
 
 # Runtime data (SQLite DB + WAL/SHM)
 data/
+*.key

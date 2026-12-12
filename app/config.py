@@ -13,11 +13,11 @@ class Settings(BaseSettings):
     google_cloud_location: str = "global"
     google_application_credentials: str = ""
 
-    chat_model: str = "gemini-3.8-flash"
-    summary_model: str = "gemini-3.5-flash-lite"
+    chat_model: str = "gemini-3.5-flash"
+    summary_model: str = "gemini-3.1-flash-lite"
 
-    trial_budget_usd: float = 2.00
-    daily_soft_limit_usd: float = 0.25
+    trial_budget_usd: float = 2.70
+    daily_soft_limit_usd: float = 0.30
     trial_days: int = 30
     max_trial_users: int = 20
 
@@ -44,6 +44,7 @@ MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "gemini-2.5-flash": (0.30, 2.50),
     "gemini-2.5-flash-lite": (0.10, 0.40),
     "gemini-3.8-flash": (0.30, 2.50),
+    "gemini-3.5-flash": (0.20, 1.25),
     "gemini-3.5-flash-lite": (0.10, 0.40),
     "gemini-3.1-flash-lite": (0.10, 0.40),
 }
