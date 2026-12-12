@@ -260,8 +260,8 @@ class MindHarborCore:
             count = 5
         count = max(1, min(count, 20))
         codes = await self.db.create_invite_codes(count)
-        joined = "\n".join(codes)
-        return CoreResponse(text=f"🎟️ 已產生 **{len(codes)}** 組邀請碼：\n```\n{joined}\n```")
+        links = "\n".join(f"https://mindharbor-bot-web.vercel.app/?code={c}" for c in codes)
+        return CoreResponse(text=f"🎟️ 已產生 **{len(codes)}** 條專屬開戶連結：\n```\n{links}\n```")
 
     async def handle_usage(self, platform: str, platform_user_id: str) -> CoreResponse:
         user = await self.db.get_user_by_platform(platform, platform_user_id)
@@ -284,11 +284,24 @@ class MindHarborCore:
                 days_left = max(0, (created + timedelta(days=self.settings.trial_days) - datetime.now(ZoneInfo("Asia/Hong_Kong"))).days)
             except Exception:
                 pass
+        total_pct = min(100.0, (user.spent_usd / self.settings.trial_budget_usd * 100.0)) if self.settings.trial_budget_usd > 0 else 0.0
+        rem_pct = max(0.0, 100.0 - total_pct)
+        daily_pct = min(100.0, (user.daily_spent_usd / self.settings.daily_soft_limit_usd * 100.0)) if self.settings.daily_soft_limit_usd > 0 else 0.0
+        if user.lang == "en":
+            return CoreResponse(
+                text=(
+                    f"📊 **Trial Usage**\n"
+                    f"• Remaining quota: **{rem_pct:.1f}%** (used {total_pct:.1f}%)\n"
+                    f"• Today's usage: **{daily_pct:.1f}%** of daily allowance\n"
+                    f"• Trial days left: **{days_left} days** ({self.settings.trial_days}-day trial)\n"
+                    f"*(Note: `/ground` breathing & grounding tools are always free)*"
+                )
+            )
         return CoreResponse(
             text=(
                 f"📊 **試用額度使用情況**\n"
-                f"• 累計已用：**US${user.spent_usd:.4f} / US${self.settings.trial_budget_usd:.2f}**\n"
-                f"• 今日已用：**US${user.daily_spent_usd:.4f} / US${self.settings.daily_soft_limit_usd:.2f}**\n"
+                f"• 剩餘總額度：**{rem_pct:.1f}%**（已用 {total_pct:.1f}%）\n"
+                f"• 今日已用：**{daily_pct:.1f}%**\n"
                 f"• 試用剩餘天數：**{days_left} 日**（開戶後 {self.settings.trial_days} 日內有效）\n"
                 f"*(註：`/ground` 情緒急救箱完全免費，不會消耗額度)*"
             )

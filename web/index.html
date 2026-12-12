@@ -19,7 +19,7 @@
     <!-- Hero -->
     <section class="space-y-4 text-center">
       <span class="i18n-badge inline-block rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-xs font-medium text-teal-300">
-        親友封閉試用版（限額 20 人）· Telegram &amp; Discord
+        親友封閉試用版（30 天免費試用）· Telegram &amp; Discord
       </span>
       <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">
         MindHarbor 心靈樹洞
@@ -33,8 +33,8 @@
     <!-- Invite Code Launcher -->
     <section class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 sm:p-8 space-y-5 shadow-xl">
       <div class="space-y-1">
-        <h2 class="i18n-inv-title text-lg font-semibold text-white">🔑 憑邀請碼開始試用（開戶後 30 日內・上限 US$2.00）</h2>
-        <p class="i18n-inv-desc text-sm text-slate-400">輸入朋友給你的邀請碼，一鍵跳轉 Telegram 或複製指令到 Discord 私訊啟動。</p>
+        <h2 class="i18n-inv-title text-lg font-semibold text-white">🔑 憑邀請碼開始試用（開戶後 30 日免費試用）</h2>
+        <p class="i18n-inv-desc text-sm text-slate-400">如果你經專屬連結進來，邀請碼會自動填好；點下面按鈕就能一鍵啟動。</p>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-3">
@@ -95,14 +95,28 @@
     </section>
 
     <!-- Onboarding Guide -->
-    <section class="rounded-2xl border border-slate-800 bg-slate-900/40 p-6 space-y-4">
-      <h2 class="i18n-guide-title text-lg font-semibold text-white">📖 開戶指南（30 秒開始使用）</h2>
-      <ol class="i18n-guide-list space-y-2.5 text-sm text-slate-300 list-decimal list-inside leading-relaxed">
-        <li>取得一次性邀請碼（格式如 <code class="text-teal-300">MH-XXXXXX</code>），在上方輸入或直接私訊 Bot 輸入 <code class="text-teal-300">/start MH-XXXXXX</code>。</li>
-        <li>點擊「✅ 我明白並開始使用」確認非專業醫療免責聲明。</li>
-        <li>（英文用戶適用）輸入 <code class="text-teal-300">/lang</code> 並點選 <strong>English</strong>，所有選單、呼吸練習與 AI 回覆都會切換成英文。</li>
-        <li>直接打字開始傾訴！用 Telegram 的朋友亦可以輸入 <code class="text-teal-300">/app</code> 打開視覺化小程序（呼吸圓圈動畫＋記憶管理）。</li>
-      </ol>
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/40 p-6 space-y-5">
+      <h2 class="i18n-guide-title text-lg font-semibold text-white">📖 詳細開戶與使用指南（Telegram &amp; Discord）</h2>
+      <div class="i18n-guide-list grid gap-5 sm:grid-cols-2 text-sm text-slate-300 leading-relaxed">
+        <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-2">
+          <p class="font-semibold text-teal-300">📱 Telegram 開戶與用法（最推薦）</p>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm">
+            <li>在上方確認邀請碼已填好，點「<strong>打開 Telegram Bot</strong>」會自動帶入 <code class="text-teal-300">/start 邀請碼</code>，按 <strong>Start</strong> 即可。</li>
+            <li>點擊 Bot 回覆的「<strong>✅ 我明白並開始使用</strong>」確認非醫療聲明。</li>
+            <li>（純英文用戶）輸入 <code class="text-teal-300">/lang</code> 點選 <strong>English</strong>，選單、呼吸練習與回覆會全部轉為英文。</li>
+            <li>輸入 <code class="text-teal-300">/app</code> 可打開<strong>視覺化小程序</strong>（含 4-7-8 呼吸動畫與記憶管理）。</li>
+          </ol>
+        </div>
+        <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-2">
+          <p class="font-semibold text-indigo-300">💬 Discord 開戶與用法</p>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm">
+            <li>先點上方「<strong>複製 Discord 指令並前往</strong>」加入共用伺服器（或在同一個伺服器成員名單找到 <strong>MindHarbor</strong>）。</li>
+            <li>右鍵點擊 <strong>MindHarbor</strong> → <strong>傳送訊息（DM）</strong>（建議用私訊，隱私度最高）。</li>
+            <li>在私訊貼上 <code class="text-teal-300">/start 你的邀請碼</code> 送出，點擊「<strong>✅ 我明白並開始使用</strong>」完成開通。</li>
+            <li>想同步兩邊記憶，可在任一邊輸入 <code class="text-teal-300">/link</code> 取得配對碼到另一平台綁定。</li>
+          </ol>
+        </div>
+      </div>
     </section>
 
     <!-- Command Reference -->
@@ -166,19 +180,37 @@
     };
 
     document.getElementById("feedbackLink").href = CONFIG.FEEDBACK_FORM_URL;
+    const prefillCode = new URLSearchParams(location.search).get("code");
+    if (prefillCode) {
+      document.getElementById("inviteInput").value = prefillCode.trim().toUpperCase();
+    }
 
     const I18N = {
       zh: {
-        badge: "親友封閉試用版（限額 20 人）· Telegram & Discord",
+        badge: "親友封閉試用版（30 天免費試用）· Telegram & Discord",
         hero: "支援香港廣東話口語及英文。<br />唔止陪你傾訴，仲把「記住定係忘記」嘅控制權完全交返俾你。",
-        invTitle: "🔑 憑邀請碼開始試用（開戶後 30 日內・上限 US$2.00）",
-        invDesc: "輸入朋友給你的邀請碼，一鍵跳轉 Telegram 或複製指令到 Discord 私訊啟動。",
-        guideTitle: "📖 開戶指南（30 秒開始使用）",
+        invTitle: "🔑 憑邀請碼開始試用（開戶後 30 日免費試用）",
+        invDesc: "如果你經專屬連結進來，邀請碼會自動填好；點下面按鈕就能一鍵啟動。",
+        guideTitle: "📖 詳細開戶與使用指南（Telegram & Discord）",
         guideList: `
-          <li>取得一次性邀請碼（格式如 <code class="text-teal-300">MH-XXXXXX</code>），在上方輸入或直接私訊 Bot 輸入 <code class="text-teal-300">/start MH-XXXXXX</code>。</li>
-          <li>點擊「✅ 我明白並開始使用」確認非專業醫療免責聲明。</li>
-          <li>（英文用戶適用）輸入 <code class="text-teal-300">/lang</code> 並點選 <strong>English</strong>，所有選單、呼吸練習與 AI 回覆都會切換成英文。</li>
-          <li>直接打字開始傾訴！用 Telegram 的朋友亦可以輸入 <code class="text-teal-300">/app</code> 打開視覺化小程序（呼吸圓圈動畫＋記憶管理）。</li>
+          <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-2">
+            <p class="font-semibold text-teal-300">📱 Telegram 開戶與用法（最推薦）</p>
+            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm">
+              <li>在上方確認邀請碼已填好，點「<strong>打開 Telegram Bot</strong>」會自動帶入 <code class="text-teal-300">/start 邀請碼</code>，按 <strong>Start</strong> 即可。</li>
+              <li>點擊 Bot 回覆的「<strong>✅ 我明白並開始使用</strong>」確認非醫療聲明。</li>
+              <li>（純英文用戶）輸入 <code class="text-teal-300">/lang</code> 點選 <strong>English</strong>，選單、呼吸練習與回覆會全部轉為英文。</li>
+              <li>輸入 <code class="text-teal-300">/app</code> 可打開<strong>視覺化小程序</strong>（含 4-7-8 呼吸動畫與記憶管理）。</li>
+            </ol>
+          </div>
+          <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-2">
+            <p class="font-semibold text-indigo-300">💬 Discord 開戶與用法</p>
+            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm">
+              <li>先點上方「<strong>複製 Discord 指令並前往</strong>」加入共用伺服器（或在同一個伺服器成員名單找到 <strong>MindHarbor</strong>）。</li>
+              <li>右鍵點擊 <strong>MindHarbor</strong> → <strong>傳送訊息（DM）</strong>（建議用私訊，隱私度最高）。</li>
+              <li>在私訊貼上 <code class="text-teal-300">/start 你的邀請碼</code> 送出，點擊「<strong>✅ 我明白並開始使用</strong>」完成開通。</li>
+              <li>想同步兩邊記憶，可在任一邊輸入 <code class="text-teal-300">/link</code> 取得配對碼到另一平台綁定。</li>
+            </ol>
+          </div>
         `,
         cmdTitle: "⌨️ 常用指令一覽",
         cmdGrid: `
@@ -205,16 +237,30 @@
         `,
       },
       en: {
-        badge: "Closed Beta (Max 20 Users) · Telegram & Discord",
+        badge: "Closed Beta (30-Day Free Trial) · Telegram & Discord",
         hero: "Supports English & HK Cantonese.<br />An AI emotional companion that gives you full control over what it remembers — or forgets.",
-        invTitle: "🔑 Start Your Free Trial (30 Days · Up to US$2.00)",
-        invDesc: "Enter your invite code to launch Telegram or copy the Discord DM command.",
-        guideTitle: "📖 Quick Onboarding Guide (30 Seconds)",
+        invTitle: "🔑 Start Your 30-Day Free Trial",
+        invDesc: "If you opened an invite link, your code is pre-filled above. Tap a button below to launch.",
+        guideTitle: "📖 Detailed Onboarding Guide (Telegram & Discord)",
         guideList: `
-          <li>Get a one-time invite code (e.g. <code class="text-teal-300">MH-XXXXXX</code>) and enter it above, or DM the bot <code class="text-teal-300">/start MH-XXXXXX</code>.</li>
-          <li>Tap Confirm on the non-medical disclaimer to activate your account.</li>
-          <li>Type <code class="text-teal-300">/lang</code> and select <strong>English</strong> (or type <code class="text-teal-300">/lang en</code>) to switch all menus, grounding exercises, and replies to English.</li>
-          <li>Start chatting anytime! On Telegram, type <code class="text-teal-300">/app</code> to open the visual Mini App (4-7-8 breathing &amp; memory vault).</li>
+          <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-2">
+            <p class="font-semibold text-teal-300">📱 Telegram Setup &amp; Usage (Recommended)</p>
+            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm">
+              <li>Make sure your invite code is filled above, then tap <strong>Open Telegram Bot</strong> and press <strong>Start</strong>.</li>
+              <li>Tap Confirm on the non-medical disclaimer to activate your account.</li>
+              <li>Type <code class="text-teal-300">/lang</code> and pick <strong>English</strong> (or <code class="text-teal-300">/lang en</code>) to switch all menus, grounding tools, and replies to English.</li>
+              <li>Type <code class="text-teal-300">/app</code> anytime to launch the visual Mini App (4-7-8 breathing circle &amp; memory vault).</li>
+            </ol>
+          </div>
+          <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-2">
+            <p class="font-semibold text-indigo-300">💬 Discord Setup &amp; Usage</p>
+            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm">
+              <li>Tap <strong>Copy Discord Command &amp; Open</strong> above so you share a server with <strong>MindHarbor</strong>.</li>
+              <li>Right-click <strong>MindHarbor</strong> in the member list → <strong>Message (DM)</strong> for private conversations.</li>
+              <li>Paste <code class="text-teal-300">/start YOUR_CODE</code> in DM and tap Confirm on the disclaimer.</li>
+              <li>Want to sync Telegram &amp; Discord? Type <code class="text-teal-300">/link</code> on one platform and paste the code on the other.</li>
+            </ol>
+          </div>
         `,
         cmdTitle: "⌨️ Command Reference",
         cmdGrid: `

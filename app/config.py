@@ -53,7 +53,7 @@ DISCLAIMER_TEXT = (
     "⚠️ **使用前重要聲明：**\n"
     "• 我是 AI 情緒陪伴與思緒梳理工具，**並非**註冊心理學家、輔導員或醫療機構，不能提供醫學診斷或治療。\n"
     "• 預設支援「香港廣東話口語＋中英夾雜」，亦提供 `/vent`（焚化不留紀錄）、`/session`（單次小結）與 `/journal`（長期記憶，可隨時 `/memory` 查看及刪除）。\n"
-    "• 試用期為開戶後 **30 日內**，每人上限 **US$2.00** 額度（先到者為準）。\n\n"
+    "• 試用期為開戶後 **30 日內**免費試用。\n\n"
     "請按下方按鈕確認明白並開始使用："
 )
 
@@ -85,7 +85,7 @@ DISCLAIMER_TEXT_EN = (
     "⚠️ **Important Notice:**\n"
     "• I am an AI emotional support and reflection companion — **not** a licensed therapist, psychologist, or medical service.\n"
     "• You control your memory with `/vent` (incinerate), `/session` (summary card then wipe), and `/journal` (view/delete anytime via `/memory`).\n"
-    "• Trial limit: **30 days** or **US$2.00** (whichever comes first).\n\n"
+    "• Trial period: **30-day free trial** from activation.\n\n"
     "Tap below to confirm and start:"
 )
 

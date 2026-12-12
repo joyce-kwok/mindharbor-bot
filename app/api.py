@@ -90,15 +90,17 @@ def create_api(settings: Settings, core: MindHarborCore) -> FastAPI:
         if user is None:
             return {"registered": False, "trial_budget_usd": settings.trial_budget_usd}
         memories = await core.db.list_journal_memories(user.id)
+        is_admin = settings.is_admin("telegram", uid)
+        used_pct = min(100.0, (user.spent_usd / settings.trial_budget_usd * 100.0)) if settings.trial_budget_usd > 0 else 0.0
+        remaining_pct = round(max(0.0, 100.0 - used_pct), 1)
         return {
             "registered": True,
             "consent_accepted": user.consent_accepted,
             "memory_mode": user.memory_mode,
             "style": user.style,
             "lang": user.lang,
-            "spent_usd": round(user.spent_usd, 4),
-            "daily_spent_usd": round(user.daily_spent_usd, 4),
-            "trial_budget_usd": settings.trial_budget_usd,
+            "is_admin": is_admin,
+            "remaining_pct": remaining_pct,
             "memories": [
                 {"id": m.id, "summary": m.summary, "emotion_tag": m.emotion_tag, "created_at": m.created_at}
                 for m in memories

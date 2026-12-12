@@ -28,7 +28,7 @@
           <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-500/20 text-sm">🫶</span>
           <div>
             <h1 class="text-sm font-semibold text-white leading-none">MindHarbor</h1>
-            <p id="budgetLabel" class="text-[11px] text-slate-400 mt-0.5">額度 US$0.14 / $3.00</p>
+            <p id="budgetLabel" class="text-[11px] text-slate-400 mt-0.5">剩餘額度 95.0%</p>
           </div>
         </div>
         <button onclick="openCrisis()" class="rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-300">
@@ -180,7 +180,9 @@
       try {
         const me = await apiCall("/api/me");
         if (!me || !me.registered) return;
-        document.getElementById("budgetLabel").textContent = `額度 US$${me.spent_usd.toFixed(2)} / $${me.trial_budget_usd.toFixed(2)}`;
+        document.getElementById("budgetLabel").textContent = me.is_admin
+          ? "Admin 無限額 (∞)"
+          : `剩餘額度 ${(me.remaining_pct ?? 100).toFixed(1)}%`;
         setModeUI(me.memory_mode);
         renderMemories(me.memories || []);
       } catch (e) {
