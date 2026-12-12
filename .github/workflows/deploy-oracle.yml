@@ -1,0 +1,70 @@
+name: Deploy Backend to Oracle Cloud
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "app/**"
+      - "scripts/**"
+      - "Dockerfile"
+      - "docker-compose.yml"
+      - "requirements.txt"
+      - ".github/workflows/deploy-oracle.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup SSH key
+        env:
+          OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+          OCI_HOST: ${{ secrets.OCI_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$OCI_SSH_KEY" > ~/.ssh/oci_key
+          chmod 600 ~/.ssh/oci_key
+          ssh-keyscan -H "$OCI_HOST" >> ~/.ssh/known_hosts
+
+      - name: Sync code to Oracle VM (preserving .env, secrets/, and data/)
+        env:
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_HOST: ${{ secrets.OCI_HOST }}
+        run: |
+          tar \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='.env' \
+            --exclude='secrets' \
+            --exclude='data' \
+            -czf - . \
+          | ssh -i ~/.ssh/oci_key "${OCI_USER}@${OCI_HOST}" \
+              "mkdir -p ~/mindharbor-bot/data ~/mindharbor-bot/secrets && tar -xzf - -C ~/mindharbor-bot"
+
+      - name: Rebuild and restart Docker container on Oracle VM
+        env:
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_HOST: ${{ secrets.OCI_HOST }}
+        run: |
+          ssh -i ~/.ssh/oci_key "${OCI_USER}@${OCI_HOST}" 'bash -s' <<'EOF'
+          set -euo pipefail
+          cd ~/mindharbor-bot
+
+          if [[ ! -f .env || ! -f secrets/vertex-sa.json ]]; then
+            echo "❌ Missing .env or secrets/vertex-sa.json on Oracle VM. Run ./scripts/deploy_oracle.sh once locally to upload them."
+            exit 1
+          fi
+
+          # Preserve port 8010 if port 8000 is occupied by another service
+          if ss -tulpn 2>/dev/null | grep -q ':8000 ' && ! docker ps --format '{{.Names}}' | grep -q '^mindharbor-bot$'; then
+            sed -i 's|127.0.0.1:8000:8000|127.0.0.1:8010:8000|' docker-compose.yml
+          fi
+
+          docker compose up -d --build
+          sleep 2
+          docker logs --tail 20 mindharbor-bot
+          EOF
