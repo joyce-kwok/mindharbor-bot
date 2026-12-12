@@ -148,10 +148,10 @@
         <table class="w-full text-left text-xs border-collapse min-w-[620px]">
           <thead>
             <tr class="border-b border-slate-800 bg-slate-900/80 text-slate-300 font-semibold">
-              <th class="p-3 w-1/4">功能維度</th>
-              <th class="p-3 w-1/4 text-indigo-300">1. Discord / TG 指令</th>
-              <th class="p-3 w-1/4 text-teal-300">2. TG 迷你 App</th>
-              <th class="p-3 w-1/4 text-amber-300">3. 網頁單次試用</th>
+              <th id="th-dim" class="p-3 w-1/4">功能維度</th>
+              <th id="th-cmd" class="p-3 w-1/4 text-indigo-300">1. Discord / TG 指令</th>
+              <th id="th-app" class="p-3 w-1/4 text-teal-300">2. TG 迷你 App</th>
+              <th id="th-web" class="p-3 w-1/4 text-amber-300">3. 網頁單次試用</th>
             </tr>
           </thead>
           <tbody id="compareTableBody" class="divide-y divide-slate-800/60 text-slate-300">
@@ -309,6 +309,10 @@
         btnWeb: "💬 網頁單次試用",
         compareTitle: "三大使用方式功能對比",
         compareDesc: "無論你選擇邊種方式傾訴，用量皆自動合併計入同一用戶額度（US$2.70 試用預算，每日 US$0.30 軟上限）。",
+        thDim: "功能維度",
+        thCmd: "1. Discord / TG 指令",
+        thApp: "2. TG 迷你 App",
+        thWeb: "3. 網頁單次試用",
         compareHtml: `
           <tr>
             <td class="p-3 font-medium text-white">使用門檻</td>
@@ -465,6 +469,10 @@
         btnWeb: "💬 Web Trial (Single Session)",
         compareTitle: "Feature Comparison: 3 Ways to Use MindHarbor",
         compareDesc: "No matter which platform you choose, token usage is pooled under the same invite code (US$2.70 total trial budget, US$0.30 daily soft limit).",
+        thDim: "Dimension",
+        thCmd: "1. Discord / TG Commands",
+        thApp: "2. TG Mini App",
+        thWeb: "3. Web Trial",
         compareHtml: `
           <tr>
             <td class="p-3 font-medium text-white">Entry Barrier</td>
@@ -622,6 +630,10 @@
       document.getElementById("btnLaunchTg").textContent = t.btnTg;
       document.getElementById("btnCopyDc").textContent = t.btnDc;
       document.getElementById("btnWebTrial").textContent = t.btnWeb;
+      document.getElementById("th-dim").textContent = t.thDim;
+      document.getElementById("th-cmd").textContent = t.thCmd;
+      document.getElementById("th-app").textContent = t.thApp;
+      document.getElementById("th-web").textContent = t.thWeb;
       document.querySelector(".i18n-compare-title").innerHTML = '<span>📊</span> <span>' + t.compareTitle + '</span>';
       document.querySelector(".i18n-compare-desc").textContent = t.compareDesc;
       document.getElementById("compareTableBody").innerHTML = t.compareHtml;

@@ -47,22 +47,25 @@
         </div>
       </div>
 
-      <!-- 3-Tier Memory Mode Pills -->
-      <div class="mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-slate-950 p-1 text-xs">
-        <button id="mode-vent" onclick="setMode('vent')" class="rounded-lg py-1.5 font-medium transition text-slate-400">
-          🔥 焚化
-        </button>
-        <button id="mode-session" onclick="setMode('session')" class="rounded-lg py-1.5 font-medium transition bg-amber-500/20 text-amber-300 border border-amber-500/40">
-          📝 單次
-        </button>
-        <button id="mode-journal" onclick="setMode('journal')" class="rounded-lg py-1.5 font-medium transition text-slate-400">
-          📓 長期
-        </button>
-      </div>
+      <!-- Mode Section (only visible on Chat tab) -->
+      <div id="modeSection">
+        <!-- 3-Tier Memory Mode Pills -->
+        <div class="mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-slate-950 p-1 text-xs">
+          <button id="mode-vent" onclick="setMode('vent')" class="rounded-lg py-1.5 font-medium transition text-slate-400">
+            🔥 焚化
+          </button>
+          <button id="mode-session" onclick="setMode('session')" class="rounded-lg py-1.5 font-medium transition bg-amber-500/20 text-amber-300 border border-amber-500/40">
+            📝 單次
+          </button>
+          <button id="mode-journal" onclick="setMode('journal')" class="rounded-lg py-1.5 font-medium transition text-slate-400">
+            📓 長期
+          </button>
+        </div>
 
-      <!-- Mode Explainer Banner -->
-      <div id="modeExplainer" class="mt-2 text-[11px] text-center text-slate-300 py-1.5 px-3 rounded-lg bg-slate-950/70 border border-slate-800/80 transition leading-relaxed">
-        📝 <strong>單次小結模式</strong>：傾訴梳理，點左下角「📝 出卡」生成情緒卡，隨後清空原文。
+        <!-- Mode Explainer Banner -->
+        <div id="modeExplainer" class="mt-2 text-[11px] text-center text-slate-300 py-1.5 px-3 rounded-lg bg-slate-950/70 border border-slate-800/80 transition leading-relaxed">
+          📝 <strong>單次小結模式</strong>：傾訴梳理，點左下角「📝 出卡」生成情緒卡，隨後清空原文。
+        </div>
       </div>
     </header>
 
@@ -296,6 +299,7 @@
       document.getElementById("nav-chat").textContent = t.navChat;
       document.getElementById("nav-ground").textContent = t.navGround;
       document.getElementById("nav-memory").textContent = t.navMemory;
+      setModeUI(currentAppMode);
       if (typeof renderLocalChat === "function" && getLocalChat().length === 0) renderLocalChat();
     }
 
@@ -331,17 +335,22 @@
     function renderMemories(items) {
       const list = document.getElementById("memoryList");
       if (!items.length) {
-        list.innerHTML = '<p class="text-center text-xs text-slate-500 py-8">📭 目前無長期記憶摘要</p>';
+        list.innerHTML = appLang === "en"
+          ? '<p class="text-center text-xs text-slate-500 py-8">📭 No long-term memories saved yet</p>'
+          : '<p class="text-center text-xs text-slate-500 py-8">📭 目前無長期記憶摘要</p>';
         return;
       }
+      const tagFallback = appLang === "en" ? "Record" : "紀錄";
+      const dmNotice = appLang === "en" ? "Private (DM only)" : "僅私訊可見";
+      const delText = appLang === "en" ? "Delete" : "刪除";
       list.innerHTML = items.map(m => `
         <div class="flex items-start justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
           <div>
-            <span class="inline-block rounded bg-teal-500/15 px-2 py-0.5 text-[11px] font-medium text-teal-300">${m.emotion_tag || "紀錄"}</span>
+            <span class="inline-block rounded bg-teal-500/15 px-2 py-0.5 text-[11px] font-medium text-teal-300">${m.emotion_tag || tagFallback}</span>
             <p class="mt-1.5 text-sm text-slate-200">${m.summary}</p>
-            <p class="mt-1 text-[11px] text-slate-500">${(m.created_at || "").slice(0, 10)} · 僅私訊可見</p>
+            <p class="mt-1 text-[11px] text-slate-500">${(m.created_at || "").slice(0, 10)} · ${dmNotice}</p>
           </div>
-          <button onclick="deleteMemoryItem(${m.id}, this)" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1">刪除</button>
+          <button onclick="deleteMemoryItem(${m.id}, this)" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1">${delText}</button>
         </div>
       `).join("");
     }
@@ -358,6 +367,8 @@
           ? "py-3 font-medium text-teal-300"
           : "py-3 font-medium text-slate-400";
       });
+      const modeSec = document.getElementById("modeSection");
+      if (modeSec) modeSec.classList.toggle("hidden", tab !== "chat");
       document.getElementById("chatBar").classList.toggle("hidden", tab !== "chat");
       if (tab === "memory") syncMe();
     }
@@ -368,24 +379,30 @@
       vent: {
         activeClass: "rounded-lg py-1.5 font-medium transition bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm",
         btnClass: "rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30",
-        btnText: "🔥 銷毀",
-        btnTitle: "銷毀當前樹洞對話（完全不留紀錄）",
+        btnTextZh: "🔥 銷毀",
+        btnTextEn: "🔥 Incinerate",
+        btnTitleZh: "銷毀當前樹洞對話（完全不留紀錄）",
+        btnTitleEn: "Incinerate current conversation (zero traces)",
         explainerZh: "🔥 <strong>樹洞焚化模式</strong>：純發洩倒苦水，點左下角「🔥 銷毀」徹底粉碎對話，雲端 0 紀錄。",
         explainerEn: "🔥 <strong>Vent Mode</strong>: Pure venting. Tap '🔥 Incinerate' to wipe transcripts with zero traces."
       },
       session: {
         activeClass: "rounded-lg py-1.5 font-medium transition bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm",
         btnClass: "rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30",
-        btnText: "📝 出卡",
-        btnTitle: "結束今次傾訴並生成情緒小結卡片",
+        btnTextZh: "📝 出卡",
+        btnTextEn: "📝 Card",
+        btnTitleZh: "結束今次傾訴並生成情緒小結卡片",
+        btnTitleEn: "End session and generate emotional summary card",
         explainerZh: "📝 <strong>單次小結模式</strong>：思緒梳理，點左下角「📝 出卡」生成專屬情緒卡，隨後清除原文。",
         explainerEn: "📝 <strong>Single Session</strong>: Tap '📝 Card' to generate an emotion summary card, then clear chat."
       },
       journal: {
         activeClass: "rounded-lg py-1.5 font-medium transition bg-teal-500/20 text-teal-300 border border-teal-500/40 shadow-sm",
         btnClass: "rounded-xl bg-teal-500/20 text-teal-300 border border-teal-500/40 hover:bg-teal-500/30",
-        btnText: "💾 存檔",
-        btnTitle: "立即結算並將重點摘要存入長期記憶庫",
+        btnTextZh: "💾 存檔",
+        btnTextEn: "💾 Save",
+        btnTitleZh: "立即結算並將重點摘要存入長期記憶庫",
+        btnTitleEn: "Save key insights into long-term memory",
         explainerZh: "📓 <strong>長期陪伴模式</strong>：記住脈絡，閒置 5 分鐘或點「💾 存檔」提煉重點，隨時可在「記憶」分頁管理。",
         explainerEn: "📓 <strong>Journal Mode</strong>: Retains context. Auto-saves after 5 min or tap '💾 Save' to store insights."
       }
@@ -411,8 +428,8 @@
       const actBtn = document.getElementById("modeActionBtn");
       if (actBtn) {
         actBtn.className = meta.btnClass + " px-2.5 py-2 text-xs font-semibold transition shrink-0 flex items-center gap-1";
-        actBtn.innerHTML = meta.btnText;
-        actBtn.title = meta.btnTitle;
+        actBtn.innerHTML = appLang === "en" ? meta.btnTextEn : meta.btnTextZh;
+        actBtn.title = appLang === "en" ? meta.btnTitleEn : meta.btnTitleZh;
       }
     }
 
@@ -446,7 +463,8 @@
           clearLocalChat();
           const card = document.createElement("div");
           card.className = "rounded-xl border border-amber-500/50 bg-amber-950/40 p-4 text-slate-100 space-y-2 leading-relaxed my-2 shadow-lg";
-          card.innerHTML = `<div class="text-xs font-bold text-amber-300 uppercase tracking-wide">📝 單次情緒小結卡片（對話原文已安全清空）</div><div class="whitespace-pre-line text-sm text-slate-200 mt-1">${res.text}</div>`;
+          const cardTitle = appLang === "en" ? "📝 Emotional Summary Card (Chat transcript safely wiped)" : "📝 單次情緒小結卡片（對話原文已安全清空）";
+          card.innerHTML = `<div class="text-xs font-bold text-amber-300 uppercase tracking-wide">${cardTitle}</div><div class="whitespace-pre-line text-sm text-slate-200 mt-1">${res.text}</div>`;
           box.appendChild(card);
           box.parentElement.scrollTop = box.parentElement.scrollHeight;
         }
@@ -471,7 +489,8 @@
           clearLocalChat();
           const note = document.createElement("div");
           note.className = "rounded-xl border border-teal-500/40 bg-teal-950/40 p-3.5 text-xs text-teal-200 leading-relaxed my-2";
-          note.innerHTML = `<strong>${res.text}</strong><div class="text-[11px] text-slate-400 mt-1">可在下方「記憶管理」分頁查看或逐條刪除。</div>`;
+          const sub = appLang === "en" ? "Review or delete individual items anytime in the \"Memory\" tab below." : "可在下方「記憶管理」分頁查看或逐條刪除。";
+          note.innerHTML = `<strong>${res.text}</strong><div class="text-[11px] text-slate-400 mt-1">${sub}</div>`;
           box.appendChild(note);
           box.parentElement.scrollTop = box.parentElement.scrollHeight;
           syncMe();
@@ -593,15 +612,21 @@
 
     async function burnChat() {
       clearLocalChat();
+      const msg = appLang === "en"
+        ? "🔥 Conversation incinerated (Device and cloud transcripts wiped)"
+        : "🔥 剛才嘅暫存對話已經徹底焚毀（本機紀錄亦已清除）";
       document.getElementById("chatMessages").innerHTML =
-        '<div class="text-center text-xs text-slate-500 py-8">🔥 剛才嘅暫存對話已經徹底焚毀（本機紀錄亦已清除）</div>';
+        `<div class="text-center text-xs text-slate-500 py-8">${msg}</div>`;
       await apiCall("/api/burn", "POST").catch(() => {});
     }
 
     async function forgetAll() {
       clearLocalChat();
+      const msg = appLang === "en"
+        ? "📭 All long-term memories have been wiped"
+        : "📭 所有長期記憶已清空";
       document.getElementById("memoryList").innerHTML =
-        '<p class="text-center text-xs text-slate-500 py-8">📭 所有長期記憶已清空</p>';
+        `<p class="text-center text-xs text-slate-500 py-8">${msg}</p>`;
       await apiCall("/api/forget", "POST").catch(() => {});
       renderLocalChat();
     }

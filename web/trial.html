@@ -61,6 +61,9 @@
       </div>
 
       <div class="flex items-center gap-2 text-xs">
+        <button id="trialLangBtn" onclick="toggleTrialLang()" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-slate-200 hover:bg-slate-700 transition font-medium">
+          EN
+        </button>
         <button onclick="openModal('hotlineModal')" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-rose-300 hover:bg-rose-500/20 transition">
           🆘 <span id="txt-hotline-btn">求助熱線</span>
         </button>
@@ -115,9 +118,10 @@
       <div class="border-b border-slate-800/80 bg-slate-900/60 px-4 py-2.5 flex items-center justify-between text-xs">
         <div class="flex items-center gap-2 text-slate-300">
           <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>單次傾訴模式中 · 對話不留長期紀錄</span>
+          <span id="txt-session-status">單次傾訴模式中 · 對話不留長期紀錄</span>
         </div>
         <button
+          id="txt-end-btn"
           onclick="endWebChat()"
           class="rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-rose-300 font-medium hover:bg-rose-500/25 transition"
         >
@@ -300,6 +304,92 @@
 
     const INVITE_STORAGE_KEY = "mh_saved_invite_code";
 
+    let trialLang = localStorage.getItem("mh_trial_lang") || "zh";
+
+    const TRIAL_I18N = {
+      zh: {
+        langBtn: "EN",
+        back: "返回主頁",
+        title: "MindHarbor 網頁單次試用",
+        hotlineBtn: "求助熱線",
+        groundBtn: "急救箱",
+        feedbackBtn: "回饋",
+        notice: "<strong>網頁版功能提示：</strong>目前網頁版為「單次傾訴體驗模式」，功能有限（僅提供單次傾訴、情緒小結卡、急救箱及熱線；不支援跨日長期記憶與定時打卡）。<strong>所有對話用量皆合併計入同一用戶額度</strong>。若想解鎖完整 30 天長期陪伴體驗，請使用 Telegram 或 Discord。",
+        lockTitle: "輸入邀請碼解鎖網頁試用",
+        lockDesc: "請輸入親友邀請碼以開始單次傾訴（用量合併計入該邀請碼額度）。",
+        invitePlaceholder: "例如：MH-A1B2C3",
+        startBtn: "開始傾訴",
+        sessionStatus: "單次傾訴模式中 · 對話不留長期紀錄",
+        endBtn: "📝 結束並出卡片",
+        chatPlaceholder: "講吓你而家嘅感受...（按 Enter 發送）",
+        sendBtn: "送出",
+        connecting: "🎄 正在驗證邀請碼並連線 MindHarbor...",
+        connErr: "❌ 無法連線伺服器，請稍後重試。",
+        codeRequired: "請先輸入邀請碼。",
+        endingMsg: "🎄 正在為你總結今次傾訴，產生專屬情緒小結卡片...",
+        cardTitle: "🎁 聖誕與新年專屬情緒小結卡片",
+        cardFoot: "✨ 本次單次傾訴已圓滿完成，對話原文已安全銷毀。祝你每天身心平靜！",
+        fbSuccess: "✅ 回饋已成功送達，非常感謝你的寶貴意見！",
+        fbFail: "⚠️ 送出失敗，請稍後重試。"
+      },
+      en: {
+        langBtn: "中文",
+        back: "Home",
+        title: "MindHarbor Web Trial",
+        hotlineBtn: "Hotlines",
+        groundBtn: "First-Aid",
+        feedbackBtn: "Feedback",
+        notice: "<strong>Web Trial Notice:</strong> This web trial is limited to a single-session venting trial (includes summary card, grounding tools, and crisis hotlines; long-term memory & scheduled check-ins require Telegram/Discord). <strong>All usage counts toward your shared trial quota.</strong>",
+        lockTitle: "Enter Invite Code to Unlock Web Trial",
+        lockDesc: "Enter your invite code to begin a single venting session (quota is shared).",
+        invitePlaceholder: "e.g. MH-A1B2C3",
+        startBtn: "Start Venting",
+        sessionStatus: "Single Session Mode · No logs retained",
+        endBtn: "📝 End & Get Card",
+        chatPlaceholder: "Share what's on your mind... (Press Enter to send)",
+        sendBtn: "Send",
+        connecting: "🎄 Validating invite code and connecting...",
+        connErr: "❌ Unable to connect to server. Please try again later.",
+        codeRequired: "Please enter an invite code first.",
+        endingMsg: "🎄 Generating your emotional summary card...",
+        cardTitle: "🎁 Emotional Summary Card",
+        cardFoot: "✨ Session completed. Chat transcript has been safely wiped. Wishing you peace of mind!",
+        fbSuccess: "✅ Thank you! Developers have received your feedback.",
+        fbFail: "⚠️ Failed to send. Please try again later."
+      }
+    };
+
+    function applyTrialLang(lang) {
+      trialLang = lang === "en" ? "en" : "zh";
+      localStorage.setItem("mh_trial_lang", trialLang);
+      const t = TRIAL_I18N[trialLang];
+      document.getElementById("trialLangBtn").textContent = t.langBtn;
+      document.getElementById("txt-back").textContent = t.back;
+      document.getElementById("txt-title").textContent = t.title;
+      document.getElementById("txt-hotline-btn").textContent = t.hotlineBtn;
+      document.getElementById("txt-ground-btn").textContent = t.groundBtn;
+      document.getElementById("txt-feedback-btn").textContent = t.feedbackBtn;
+      document.getElementById("txt-notice").innerHTML = t.notice;
+      document.getElementById("txt-lock-title").textContent = t.lockTitle;
+      document.getElementById("txt-lock-desc").textContent = t.lockDesc;
+      document.getElementById("trialInviteInput").placeholder = t.invitePlaceholder;
+      document.getElementById("txt-start-btn").textContent = t.startBtn;
+      const statusEl = document.getElementById("txt-session-status");
+      if (statusEl) statusEl.textContent = t.sessionStatus;
+      const endBtn = document.getElementById("txt-end-btn");
+      if (endBtn) endBtn.textContent = t.endBtn;
+      const chatInp = document.getElementById("trialChatInput");
+      if (chatInp) chatInp.placeholder = t.chatPlaceholder;
+      const sendBtn = document.getElementById("btnTrialSend");
+      if (sendBtn) sendBtn.textContent = t.sendBtn;
+    }
+
+    function toggleTrialLang() {
+      applyTrialLang(trialLang === "zh" ? "en" : "zh");
+    }
+
+    applyTrialLang(trialLang);
+
     // Prefill code from URL or localStorage
     const urlParams = new URLSearchParams(location.search);
     let codeParam = urlParams.get("code") || localStorage.getItem(INVITE_STORAGE_KEY) || "";
@@ -320,14 +410,16 @@
       const errEl = document.getElementById("lockError");
       errEl.classList.add("hidden");
 
+      const t = TRIAL_I18N[trialLang];
+
       if (!code) {
-        errEl.textContent = "請先輸入邀請碼。";
+        errEl.textContent = t.codeRequired;
         errEl.classList.remove("hidden");
         return;
       }
 
       localStorage.setItem(INVITE_STORAGE_KEY, code);
-      errEl.textContent = "🎄 正在驗證邀請碼並連線 MindHarbor...";
+      errEl.textContent = t.connecting;
       errEl.className = "text-xs text-amber-300";
       errEl.classList.remove("hidden");
 
@@ -335,7 +427,7 @@
         const res = await fetch(`${API_BASE}/api/web/start`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ invite_code: code, session_id: webSessionId, lang: "zh" })
+          body: JSON.stringify({ invite_code: code, session_id: webSessionId, lang: trialLang })
         });
         const data = await res.json();
         if (!res.ok) {
@@ -350,7 +442,7 @@
         appendBubble("assistant", data.greeting);
       } catch (e) {
         errEl.className = "text-xs text-rose-400";
-        errEl.textContent = "❌ 無法連線伺服器，請稍後重試。";
+        errEl.textContent = t.connErr;
       }
     }
 
@@ -410,9 +502,10 @@
 
     async function endWebChat() {
       const box = document.getElementById("trialChatMessages");
+      const t = TRIAL_I18N[trialLang];
       const loading = document.createElement("div");
       loading.className = "text-center text-xs text-amber-300 py-3 animate-pulse";
-      loading.textContent = "🎄 正在為你總結今次傾訴，產生專屬情緒小結卡片...";
+      loading.textContent = t.endingMsg;
       box.appendChild(loading);
       box.scrollTop = box.scrollHeight;
 
@@ -427,7 +520,7 @@
         if (res.ok) {
           const card = document.createElement("div");
           card.className = "rounded-xl border border-amber-500/50 bg-amber-950/30 p-4 text-slate-100 space-y-2 leading-relaxed";
-          card.innerHTML = `<div class="text-xs font-bold text-amber-300 uppercase tracking-wide">🎁 聖誕專屬情緒小結卡片</div><div class="whitespace-pre-line text-sm">${data.text}</div><div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">✨ 本次單次傾訴已圓滿完成，對話原文已安全銷毀。祝你聖誕快樂、每天身心平靜！</div>`;
+          card.innerHTML = `<div class="text-xs font-bold text-amber-300 uppercase tracking-wide">${t.cardTitle}</div><div class="whitespace-pre-line text-sm">${data.text}</div><div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">${t.cardFoot}</div>`;
           box.appendChild(card);
           box.scrollTop = box.scrollHeight;
         } else {
@@ -443,6 +536,7 @@
       const inp = document.getElementById("feedbackInput");
       const val = inp.value.trim();
       const status = document.getElementById("feedbackStatus");
+      const t = TRIAL_I18N[trialLang];
       if (!val) return;
 
       const btn = document.getElementById("btnSubmitFeedback");
@@ -458,12 +552,12 @@
           body: JSON.stringify({ text: val })
         });
         const data = await res.json();
-        status.textContent = "✅ 回饋已成功送達，非常感謝你的寶貴意見！";
+        status.textContent = t.fbSuccess;
         status.classList.remove("hidden");
         inp.value = "";
         setTimeout(() => closeModal("feedbackModal"), 1800);
       } catch (e) {
-        status.textContent = "⚠️ 送出失敗，請稍後重試。";
+        status.textContent = t.fbFail;
         status.className = "text-xs text-rose-400";
         status.classList.remove("hidden");
       } finally {
