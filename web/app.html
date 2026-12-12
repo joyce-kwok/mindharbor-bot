@@ -161,7 +161,9 @@
 
   <script>
     // 上線時把 API_BASE 改成你 Oracle Cloud + Cloudflare Tunnel 的 HTTPS 網址（例如 https://api.xxx.trycloudflare.com）
-    const API_BASE = new URLSearchParams(location.search).get("api") || (location.protocol.startsWith("http") ? location.origin : "");
+    const DEFAULT_BACKEND_URL = "https://spencer-randy-twins-seemed.trycloudflare.com";
+    const API_BASE = (new URLSearchParams(location.search).get("api") ||
+      (location.hostname.includes("vercel.app") ? DEFAULT_BACKEND_URL : (location.protocol.startsWith("http") ? location.origin : DEFAULT_BACKEND_URL))).replace(/\/+$/, "");
     const tg = window.Telegram?.WebApp;
     const initData = tg?.initData || "";
     if (tg) {

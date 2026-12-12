@@ -294,6 +294,10 @@
 
     let isTrialActive = false;
 
+    const DEFAULT_BACKEND_URL = "https://spencer-randy-twins-seemed.trycloudflare.com";
+    const API_BASE = (new URLSearchParams(location.search).get("api") ||
+      (location.hostname.includes("vercel.app") ? DEFAULT_BACKEND_URL : "")).replace(/\/+$/, "");
+
     const INVITE_STORAGE_KEY = "mh_saved_invite_code";
 
     // Prefill code from URL or localStorage
@@ -328,7 +332,7 @@
       errEl.classList.remove("hidden");
 
       try {
-        const res = await fetch("/api/web/start", {
+        const res = await fetch(`${API_BASE}/api/web/start`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ invite_code: code, session_id: webSessionId, lang: "zh" })
@@ -383,7 +387,7 @@
       if (btn) btn.disabled = true;
 
       try {
-        const res = await fetch("/api/web/chat", {
+        const res = await fetch(`${API_BASE}/api/web/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ session_id: webSessionId, text: val })
@@ -413,7 +417,7 @@
       box.scrollTop = box.scrollHeight;
 
       try {
-        const res = await fetch("/api/web/end", {
+        const res = await fetch(`${API_BASE}/api/web/end`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ session_id: webSessionId })
@@ -445,7 +449,7 @@
       btn.disabled = true;
 
       try {
-        const res = await fetch("/api/web/feedback", {
+        const res = await fetch(`${API_BASE}/api/web/feedback`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

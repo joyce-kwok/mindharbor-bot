@@ -1,3 +1,9 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://spencer-randy-twins-seemed.trycloudflare.com/api/:path*"
+    }
+  ]
 }
