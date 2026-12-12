@@ -140,6 +140,19 @@ def build_telegram_app(token: str, core: MindHarborCore, miniapp_url: str = "") 
         arg = ctx.args[0] if ctx.args else ""
         await send_core(update, await core.handle_geninvites("telegram", str(update.effective_user.id), arg))
 
+    async def cmd_feedback(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
+        arg = " ".join(ctx.args) if ctx.args else ""
+        resp = await core.handle_feedback("telegram", str(update.effective_user.id), arg)
+        await send_core(update, resp)
+        if resp.action == "forward_feedback":
+            p = resp.payload
+            note = f"📩 MindHarbor 試用回饋\n• 平台: {p.get('platform')} (User #{p.get('user_id')}, lang={p.get('lang')})\n• 內容: {p.get('feedback_text')}"
+            for aid in [x.strip() for x in core.settings.admin_telegram_ids.split(",") if x.strip()]:
+                try:
+                    await ctx.bot.send_message(chat_id=int(aid), text=note)
+                except Exception:
+                    pass
+
     async def on_callback(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
         q = update.callback_query
         if not q or not q.data:
@@ -210,6 +223,7 @@ def build_telegram_app(token: str, core: MindHarborCore, miniapp_url: str = "") 
         ("checkin", cmd_checkin),
         ("usage", cmd_usage),
         ("geninvites", cmd_geninvites),
+        ("feedback", cmd_feedback),
     ]:
         app.add_handler(CommandHandler(name, fn))
 

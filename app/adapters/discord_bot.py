@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import discord
+from discord import app_commands
+import httpx
 
 from app.core import CoreResponse, MindHarborCore
 from app.grounding import get_grounding_step
@@ -154,6 +156,119 @@ class MindHarborDiscordClient(discord.Client):
         intents.message_content = True
         super().__init__(intents=intents)
         self.core = core
+        self.tree = app_commands.CommandTree(self)
+        self._register_slash_commands()
+
+    async def _forward_feedback_to_admin(self, resp: CoreResponse) -> None:
+        if resp.action != "forward_feedback":
+            return
+        tok = self.core.settings.telegram_bot_token
+        aids = [x.strip() for x in self.core.settings.admin_telegram_ids.split(",") if x.strip()]
+        if not tok or not aids:
+            return
+        p = resp.payload
+        note = f"📩 MindHarbor 試用回饋\n• 平台: {p.get('platform')} (User #{p.get('user_id')}, lang={p.get('lang')})\n• 內容: {p.get('feedback_text')}"
+        async with httpx.AsyncClient(timeout=10) as client:
+            for aid in aids:
+                try:
+                    await client.post(f"https://api.telegram.org/bot{tok}/sendMessage", json={"chat_id": aid, "text": note})
+                except Exception:
+                    pass
+
+    async def setup_hook(self) -> None:
+        await self.tree.sync()
+
+    def _register_slash_commands(self) -> None:
+        async def _reply(interaction: discord.Interaction, resp: CoreResponse, ephemeral: bool = True) -> None:
+            uid = str(interaction.user.id)
+            view = self._view_for(resp, uid)
+            if view is not None:
+                await interaction.response.send_message(resp.text, view=view, ephemeral=ephemeral)
+            else:
+                await interaction.response.send_message(resp.text, ephemeral=ephemeral)
+
+        @self.tree.command(name="start", description="以邀請碼開通 MindHarbor / Activate MindHarbor with invite code")
+        @app_commands.describe(invite_code="邀請碼 / Invite code (e.g. MH-XXXXXX)")
+        async def slash_start(interaction: discord.Interaction, invite_code: str = "") -> None:
+            resp = await self.core.handle_start("discord", str(interaction.user.id), invite_code)
+            await _reply(interaction, resp, ephemeral=True)
+
+        @self.tree.command(name="ground", description="打開情緒急救箱（呼吸／著陸練習，免費）/ Quick grounding & breathing")
+        async def slash_ground(interaction: discord.Interaction) -> None:
+            await interaction.response.send_message(
+                "🫶 **情緒急救箱（免打字、免費）**\n揀一個你想做嘅練習：",
+                view=GroundingMenuView(),
+                ephemeral=True,
+            )
+
+        @self.tree.command(name="mode", description="切換記憶模式 (/vent, /session, /journal)")
+        @app_commands.describe(mode="vent / session / journal (留空顯示選單)")
+        async def slash_mode(interaction: discord.Interaction, mode: str = "") -> None:
+            resp = await self.core.handle_set_mode("discord", str(interaction.user.id), mode.lower())
+            await _reply(interaction, resp, ephemeral=True)
+
+        @self.tree.command(name="style", description="切換對話風格（純傾聽 / 蘇格拉底 / 行動派）")
+        @app_commands.describe(style="listener / socratic / action (留空顯示選單)")
+        async def slash_style(interaction: discord.Interaction, style: str = "") -> None:
+            resp = await self.core.handle_set_style("discord", str(interaction.user.id), style.lower())
+            await _reply(interaction, resp, ephemeral=True)
+
+        @self.tree.command(name="lang", description="切換語言（廣東話 / English）")
+        @app_commands.describe(lang="zh / en (留空顯示選單)")
+        async def slash_lang(interaction: discord.Interaction, lang: str = "") -> None:
+            resp = await self.core.handle_set_lang("discord", str(interaction.user.id), lang.lower())
+            await _reply(interaction, resp, ephemeral=True)
+
+        @self.tree.command(name="burn", description="立即焚化當前樹洞對話 / Incinerate current vent chat")
+        async def slash_burn(interaction: discord.Interaction) -> None:
+            resp = await self.core.handle_burn("discord", str(interaction.user.id))
+            await _reply(interaction, resp, ephemeral=True)
+
+        @self.tree.command(name="end", description="結束對話並產生情緒小結 / End session & summarize")
+        async def slash_end(interaction: discord.Interaction) -> None:
+            await interaction.response.defer(ephemeral=True)
+            resp = await self.core.handle_end_session("discord", str(interaction.user.id))
+            await interaction.followup.send(resp.text, ephemeral=True)
+
+        @self.tree.command(name="memory", description="查看及刪除長期記憶（僅限本人可見）/ View & delete memories")
+        async def slash_memory(interaction: discord.Interaction) -> None:
+            resp = await self.core.handle_memory_view("discord", str(interaction.user.id))
+            await _reply(interaction, resp, ephemeral=True)
+
+        @self.tree.command(name="forget", description="一鍵清空全部長期記憶 / Wipe all saved memories")
+        async def slash_forget(interaction: discord.Interaction) -> None:
+            resp = await self.core.handle_forget("discord", str(interaction.user.id))
+            await _reply(interaction, resp, ephemeral=True)
+
+        @self.tree.command(name="link", description="同步 Telegram 與 Discord 記憶 / Sync with Telegram")
+        @app_commands.describe(code="另一平台的 6 位配對碼（留空則產生配對碼）")
+        async def slash_link(interaction: discord.Interaction, code: str = "") -> None:
+            resp = await self.core.handle_link("discord", str(interaction.user.id), code)
+            await _reply(interaction, resp, ephemeral=True)
+
+        @self.tree.command(name="checkin", description="設定每日 Check-in 小時 (0-23 或 off)")
+        @app_commands.describe(hour="例如 21 或 off")
+        async def slash_checkin(interaction: discord.Interaction, hour: str = "") -> None:
+            resp = await self.core.handle_checkin("discord", str(interaction.user.id), hour)
+            await _reply(interaction, resp, ephemeral=True)
+
+        @self.tree.command(name="usage", description="查看剩餘試用額度與天數 / Check trial usage")
+        async def slash_usage(interaction: discord.Interaction) -> None:
+            resp = await self.core.handle_usage("discord", str(interaction.user.id))
+            await _reply(interaction, resp, ephemeral=True)
+
+        @self.tree.command(name="geninvites", description="[Admin] 產生邀請連結 / Generate invite links")
+        @app_commands.describe(count="數量 (1-20)")
+        async def slash_geninvites(interaction: discord.Interaction, count: int = 5) -> None:
+            resp = await self.core.handle_geninvites("discord", str(interaction.user.id), str(count))
+            await _reply(interaction, resp, ephemeral=True)
+
+        @self.tree.command(name="feedback", description="傳送試用回饋給開發者（限已開戶）/ Send beta feedback")
+        @app_commands.describe(message="你的使用感想或建議 / Your feedback")
+        async def slash_feedback(interaction: discord.Interaction, message: str) -> None:
+            resp = await self.core.handle_feedback("discord", str(interaction.user.id), message)
+            await _reply(interaction, resp, ephemeral=True)
+            await self._forward_feedback_to_admin(resp)
 
     def _view_for(self, resp: CoreResponse, uid: str) -> discord.ui.View | None:
         if resp.action == "consent":
@@ -221,6 +336,9 @@ class MindHarborDiscordClient(discord.Client):
                 resp = await self.core.handle_usage("discord", uid)
             elif cmd == "geninvites":
                 resp = await self.core.handle_geninvites("discord", uid, arg)
+            elif cmd == "feedback":
+                resp = await self.core.handle_feedback("discord", uid, arg)
+                await self._forward_feedback_to_admin(resp)
             else:
                 resp = None
 

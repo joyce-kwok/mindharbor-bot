@@ -45,12 +45,14 @@
           class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none uppercase"
         />
         <button
+          id="btnLaunchTg"
           onclick="launchTelegram()"
           class="rounded-xl bg-teal-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-400 transition cursor-pointer"
         >
           開啟 Telegram 試用
         </button>
         <button
+          id="btnCopyDc"
           onclick="copyDiscordCmd()"
           class="rounded-xl border border-slate-700 bg-slate-800 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-700 transition cursor-pointer"
         >
@@ -61,7 +63,7 @@
     </section>
 
     <!-- Core Features -->
-    <section class="grid gap-4 sm:grid-cols-2">
+    <section id="featuresGrid" class="grid gap-4 sm:grid-cols-2">
       <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
         <h3 class="font-semibold text-white">🔥 三段式記憶自主權</h3>
         <ul class="text-sm text-slate-300 space-y-1.5">
@@ -142,12 +144,13 @@
           <p>• <code class="text-teal-300">/link</code> — 產生配對碼同步 Telegram 與 Discord</p>
           <p>• <code class="text-teal-300">/usage</code> — 查看剩餘試用天數與額度</p>
           <p>• <code class="text-teal-300">/app</code> — 打開 Telegram 視覺化小程序</p>
+          <p>• <code class="text-teal-300">/feedback 意見</code> — 傳送試用回饋（限已開戶）</p>
         </div>
       </div>
     </section>
 
     <!-- Disclaimer & Crisis -->
-    <section class="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5 space-y-2 text-xs text-slate-300 leading-relaxed">
+    <section id="disclaimerBox" class="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5 space-y-2 text-xs text-slate-300 leading-relaxed">
       <p class="font-semibold text-amber-300">⚠️ 重要聲明與香港求助熱線</p>
       <p>
         MindHarbor 是 AI 情緒陪伴與思緒梳理工具，<strong>並非</strong>註冊心理學家或醫療機構，不能提供醫學診斷或治療。
@@ -155,31 +158,15 @@
         香港撒瑪利亞防止自殺會 <strong class="text-white">2389 2222</strong> ｜ 生命熱線 <strong class="text-white">2382 0000</strong> ｜ 緊急求助 <strong class="text-white">999</strong>。
       </p>
     </section>
-
-    <!-- Feedback -->
-    <section class="text-center space-y-3 pt-2">
-      <p class="text-sm text-slate-400">試用完有任何感受（語氣自不自然、邊個功能最有用）？歡迎留低意見：</p>
-      <a
-        id="feedbackLink"
-        href="#"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-block rounded-xl border border-slate-700 px-5 py-2.5 text-sm font-medium text-slate-200 hover:border-teal-400 hover:text-teal-300 transition"
-      >
-        💬 填寫試用回饋表單
-      </a>
-    </section>
   </main>
 
   <script>
     // 上線前請填入你的實際資料：
     const CONFIG = {
       TELEGRAM_BOT_USERNAME: "mindharbor_ss_bot", // 不含 @
-      DISCORD_INVITE_URL: "https://discord.com/oauth2/authorize?client_id=1581314815387762760&permissions=947040369728&integration_type=0&scope=bot",
-      FEEDBACK_FORM_URL: "https://forms.gle/",             // 你的 Google Form / Tally 連結
+      DISCORD_INVITE_URL: "https://discord.com/oauth2/authorize?client_id=1581314815387762760&permissions=947040369728&integration_type=0&scope=bot%20applications.commands",
     };
 
-    document.getElementById("feedbackLink").href = CONFIG.FEEDBACK_FORM_URL;
     const prefillCode = new URLSearchParams(location.search).get("code");
     if (prefillCode) {
       document.getElementById("inviteInput").value = prefillCode.trim().toUpperCase();
@@ -191,6 +178,48 @@
         hero: "支援香港廣東話口語及英文。<br />唔止陪你傾訴，仲把「記住定係忘記」嘅控制權完全交返俾你。",
         invTitle: "🔑 憑邀請碼開始試用（開戶後 30 日免費試用）",
         invDesc: "如果你經專屬連結進來，邀請碼會自動填好；點下面按鈕就能一鍵啟動。",
+        invPlaceholder: "例如：MH-A1B2C3",
+        btnTg: "開啟 Telegram 試用",
+        btnDc: "複製 Discord 指令",
+        featuresHtml: `
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
+            <h3 class="font-semibold text-white">🔥 三段式記憶自主權</h3>
+            <ul class="text-sm text-slate-300 space-y-1.5">
+              <li>• <code class="text-teal-300">/vent</code> 樹洞焚化：不留紀錄，按 <code class="text-teal-300">/burn</code> 即時銷毀</li>
+              <li>• <code class="text-teal-300">/session</code> 單次小結：結束出一張情緒卡片後清空</li>
+              <li>• <code class="text-teal-300">/journal</code> 長期陪伴：用 <code class="text-teal-300">/memory</code> 逐條查看及刪除</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
+            <h3 class="font-semibold text-white">🫶 免打字情緒急救箱</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              焦慮或低落到唔想打字？輸入 <code class="text-teal-300">/ground</code> 即彈出按鈕引導
+              <strong>4-7-8 呼吸法</strong> 或 <strong>5-4-3-2-1 感官著陸</strong>，完全免費、唔扣試用額度。
+            </p>
+          </div>
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
+            <h3 class="font-semibold text-white">🎭 自選非批判式風格</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              用 <code class="text-teal-300">/style</code> 隨時切換：「純粹傾聽不說教」、「溫柔蘇格拉底提問」或「理性行動派拆解壓力」。
+            </p>
+          </div>
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
+            <h3 class="font-semibold text-white">🔒 透明隱私承諾</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              資料庫<strong>不會永久保留完整逐字對話</strong>，只存你看得見的重點摘要；Discord 公開頻道亦與私訊記憶完全隔離。
+            </p>
+          </div>
+        `,
+        disclaimerHtml: `
+          <p class="font-semibold text-amber-300">⚠️ 重要聲明與香港求助熱線</p>
+          <p>
+            MindHarbor 是 AI 情緒陪伴與思緒梳理工具，<strong>並非</strong>註冊心理學家或醫療機構，不能提供醫學診斷或治療。
+            如你正面對嚴重情緒危機或自傷念頭，請立即聯絡專業支援：
+            香港撒瑪利亞防止自殺會 <strong class="text-white">2389 2222</strong> ｜ 生命熱線 <strong class="text-white">2382 0000</strong> ｜ 緊急求助 <strong class="text-white">999</strong>。
+          </p>
+        `,
+        feedbackPrompt: "試用完有任何感受（語氣自不自然、邊個功能最有用）？歡迎留低意見：",
+        feedbackBtn: "💬 填寫試用回饋表單",
         guideTitle: "📖 詳細開戶與使用指南（Telegram & Discord）",
         guideList: `
           <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-2">
@@ -233,6 +262,7 @@
             <p>• <code class="text-teal-300">/link</code> — 產生配對碼同步 Telegram 與 Discord</p>
             <p>• <code class="text-teal-300">/usage</code> — 查看剩餘試用天數與額度</p>
             <p>• <code class="text-teal-300">/app</code> — 打開 Telegram 視覺化小程序</p>
+            <p>• <code class="text-teal-300">/feedback 意見</code> — 傳送試用回饋（限已開戶）</p>
           </div>
         `,
       },
@@ -241,6 +271,48 @@
         hero: "Supports English & HK Cantonese.<br />An AI emotional companion that gives you full control over what it remembers — or forgets.",
         invTitle: "🔑 Start Your 30-Day Free Trial",
         invDesc: "If you opened an invite link, your code is pre-filled above. Tap a button below to launch.",
+        invPlaceholder: "e.g. MH-A1B2C3",
+        btnTg: "Open Telegram Bot",
+        btnDc: "Copy Discord Command",
+        featuresHtml: `
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
+            <h3 class="font-semibold text-white">🔥 3-Tier Memory Control</h3>
+            <ul class="text-sm text-slate-300 space-y-1.5">
+              <li>• <code class="text-teal-300">/vent</code> Vent Mode: no long-term memory; <code class="text-teal-300">/burn</code> wipes immediately</li>
+              <li>• <code class="text-teal-300">/session</code> Single Session: summary card on end, then cleared</li>
+              <li>• <code class="text-teal-300">/journal</code> Long-Term: view or delete any item via <code class="text-teal-300">/memory</code></li>
+            </ul>
+          </div>
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
+            <h3 class="font-semibold text-white">🫶 Zero-Typing Grounding Kit</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Too overwhelmed to type? Run <code class="text-teal-300">/ground</code> for interactive
+              <strong>4-7-8 Breathing</strong> or <strong>5-4-3-2-1 Sensory Grounding</strong> — always free, zero quota used.
+            </p>
+          </div>
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
+            <h3 class="font-semibold text-white">🎭 Non-Judgmental Styles</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Switch anytime with <code class="text-teal-300">/style</code>: Pure Listener, Gentle Socratic Questioning, or Practical Action Steps.
+            </p>
+          </div>
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
+            <h3 class="font-semibold text-white">🔒 Transparent Privacy</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              We <strong>never store full verbatim chat logs</strong> permanently — only concise summaries you can inspect &amp; delete. Public Discord channels stay isolated from DMs.
+            </p>
+          </div>
+        `,
+        disclaimerHtml: `
+          <p class="font-semibold text-amber-300">⚠️ Important Disclaimer &amp; Crisis Hotlines (HK)</p>
+          <p>
+            MindHarbor is an AI emotional companion and reflection tool — <strong>not</strong> a licensed psychologist, therapist, or medical service.
+            If you are in severe distress or having thoughts of self-harm, please contact professional support immediately:
+            The Samaritans HK (24h English/Multilingual) <strong class="text-white">2896 0000</strong> ｜ Samaritan Befrienders <strong class="text-white">2389 2222</strong> ｜ Emergency <strong class="text-white">999</strong>.
+          </p>
+        `,
+        feedbackPrompt: "Tried MindHarbor? Share your thoughts (tone, usefulness, or bugs) anytime:",
+        feedbackBtn: "💬 Open Feedback Form",
         guideTitle: "📖 Detailed Onboarding Guide (Telegram & Discord)",
         guideList: `
           <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-2">
@@ -283,6 +355,7 @@
             <p>• <code class="text-teal-300">/link</code> — Sync memory between Telegram &amp; Discord</p>
             <p>• <code class="text-teal-300">/usage</code> — Check remaining days &amp; quota</p>
             <p>• <code class="text-teal-300">/app</code> — Open Telegram Mini App</p>
+            <p>• <code class="text-teal-300">/feedback msg</code> — Send beta feedback (registered users)</p>
           </div>
         `,
       },
@@ -294,6 +367,11 @@
       document.querySelector(".i18n-hero").innerHTML = t.hero;
       document.querySelector(".i18n-inv-title").textContent = t.invTitle;
       document.querySelector(".i18n-inv-desc").textContent = t.invDesc;
+      document.getElementById("inviteInput").placeholder = t.invPlaceholder;
+      document.getElementById("btnLaunchTg").textContent = t.btnTg;
+      document.getElementById("btnCopyDc").textContent = t.btnDc;
+      document.getElementById("featuresGrid").innerHTML = t.featuresHtml;
+      document.getElementById("disclaimerBox").innerHTML = t.disclaimerHtml;
       document.querySelector(".i18n-guide-title").textContent = t.guideTitle;
       document.querySelector(".i18n-guide-list").innerHTML = t.guideList;
       document.querySelector(".i18n-cmd-title").textContent = t.cmdTitle;

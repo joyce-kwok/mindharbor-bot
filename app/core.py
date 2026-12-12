@@ -27,6 +27,7 @@ class CoreResponse:
     action: str | None = None  # "consent" | "mode_menu" | "style_menu" | "lang_menu" | "ground_menu" | "memory_menu"
     memories: list[MemoryItem] | None = None
     lang: str = "zh"
+    payload: dict | None = None
 
 
 class MindHarborCore:
@@ -251,6 +252,26 @@ class MindHarborCore:
         except Exception:
             return False
 
+    async def handle_feedback(self, platform: str, platform_user_id: str, text: str) -> CoreResponse:
+        user = await self.db.get_user_by_platform(platform, platform_user_id)
+        if user is None or not user.consent_accepted:
+            return CoreResponse(text="🔒 只有已開通試用的用戶才可以提交回饋。請先使用 `/start <邀請碼>` 開戶。")
+        cleaned = text.strip()
+        if not cleaned:
+            if user.lang == "en":
+                return CoreResponse(text="💬 Please write your feedback after `/feedback`, e.g.:\n`/feedback Love the breathing timer!`")
+            return CoreResponse(text="💬 請在 `/feedback` 後面寫上你的意見，例如：\n`/feedback 覺得 4-7-8 呼吸功能好實用！`")
+        ack = (
+            "🙏 Thank you! Your feedback has been sent directly to the creator."
+            if user.lang == "en"
+            else "🙏 多謝你！你嘅意見已經直接傳送給製作者，好幫到手！"
+        )
+        return CoreResponse(
+            text=ack,
+            action="forward_feedback",
+            payload={"feedback_text": cleaned, "platform": platform, "user_id": user.id, "platform_user_id": platform_user_id, "lang": user.lang},
+        )
+
     async def handle_geninvites(self, platform: str, platform_user_id: str, raw_count: str = "") -> CoreResponse:
         if not self.settings.is_admin(platform, platform_user_id):
             return CoreResponse(text="🔒 此指令僅限管理員使用。")
@@ -333,26 +354,29 @@ class MindHarborCore:
         # 2. Hard budget & 30-day expiry guardrails (bypassed for Admin accounts)
         if not is_admin:
             if self.is_trial_expired(user):
-                return CoreResponse(
-                    text=(
-                        f"⏳ 你嘅 {self.settings.trial_days} 日免費試用期已經結束。\n"
-                        "你仍然可以使用 `/ground` 情緒急救箱、`/memory` 查看或 `/forget` 清空所有紀錄。"
-                    )
+                msg = (
+                    f"⏳ Your {self.settings.trial_days}-day free trial has ended.\n"
+                    "You can still use `/ground` for free breathing tools, `/memory` to view, or `/forget` to wipe all records."
+                    if user.lang == "en"
+                    else f"⏳ 你嘅 {self.settings.trial_days} 日免費試用期已經結束。\n你仍然可以使用 `/ground` 情緒急救箱、`/memory` 查看或 `/forget` 清空所有紀錄。"
                 )
+                return CoreResponse(text=msg)
             if user.spent_usd >= self.settings.trial_budget_usd:
-                return CoreResponse(
-                    text=(
-                        f"💛 你嘅試用期額度（US${self.settings.trial_budget_usd:.2f}）已經用完。\n"
-                        "你仍然可以使用 `/ground` 情緒急救箱、`/memory` 查看或 `/forget` 清空所有紀錄。"
-                    )
+                msg = (
+                    "💛 You've reached 100% of your free trial quota.\n"
+                    "You can still use `/ground` for free breathing tools, `/memory` to view, or `/forget` to wipe all records."
+                    if user.lang == "en"
+                    else "💛 你嘅免費試用額度已經用完（100%）。\n你仍然可以使用 `/ground` 情緒急救箱、`/memory` 查看或 `/forget` 清空所有紀錄。"
                 )
+                return CoreResponse(text=msg)
             if user.daily_spent_usd >= self.settings.daily_soft_limit_usd:
-                return CoreResponse(
-                    text=(
-                        f"🌙 今日試用額度（US${self.settings.daily_soft_limit_usd:.2f}）已達上限，聽日會自動重置。\n"
-                        "如果而家心情好緊張，可以隨時輸入 `/ground` 免費做呼吸練習。"
-                    )
+                msg = (
+                    "🌙 You've reached 100% of today's allowance — it resets automatically tomorrow.\n"
+                    "If you're feeling overwhelmed right now, type `/ground` anytime for free breathing & grounding."
+                    if user.lang == "en"
+                    else "🌙 今日使用額度已達上限，聽日會自動重置。\n如果而家心情好緊張，可以隨時輸入 `/ground` 免費做呼吸練習。"
                 )
+                return CoreResponse(text=msg)
 
         # 3. Strict DM vs Public Channel isolation
         memories: list[MemoryItem] = []

@@ -31,9 +31,17 @@
             <p id="budgetLabel" class="text-[11px] text-slate-400 mt-0.5">剩餘額度 95.0%</p>
           </div>
         </div>
-        <button onclick="openCrisis()" class="rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-300">
-          求助熱線
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button id="fbBtn" onclick="sendFeedback()" class="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-200">
+            💬 回饋
+          </button>
+          <button id="langBtn" onclick="toggleAppLang()" class="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-200">
+            EN
+          </button>
+          <button id="crisisBtn" onclick="openCrisis()" class="rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-300">
+            求助熱線
+          </button>
+        </div>
       </div>
 
       <!-- 3-Tier Memory Mode Pills -->
@@ -53,10 +61,10 @@
     <!-- Tab 1: Chat -->
     <section id="tab-chat" class="flex-1 overflow-y-auto px-4 py-4 space-y-3">
       <!-- Style Pills -->
-      <div class="flex gap-1.5 overflow-x-auto pb-1 text-[11px]">
-        <button onclick="setStyle(this)" class="style-pill shrink-0 rounded-full border border-teal-500/40 bg-teal-500/15 px-3 py-1 text-teal-200">🫂 純粹傾聽</button>
-        <button onclick="setStyle(this)" class="style-pill shrink-0 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-slate-300">🧭 蘇格拉底提問</button>
-        <button onclick="setStyle(this)" class="style-pill shrink-0 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-slate-300">🛠️ 理性行動派</button>
+      <div id="styleBar" class="flex gap-1.5 overflow-x-auto pb-1 text-[11px]">
+        <button id="style-listener" onclick="setStyle(this)" class="style-pill shrink-0 rounded-full border border-teal-500/40 bg-teal-500/15 px-3 py-1 text-teal-200">🫂 純粹傾聽</button>
+        <button id="style-socratic" onclick="setStyle(this)" class="style-pill shrink-0 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-slate-300">🧭 蘇格拉底提問</button>
+        <button id="style-action" onclick="setStyle(this)" class="style-pill shrink-0 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-slate-300">🛠️ 理性行動派</button>
       </div>
 
       <div id="chatMessages" class="space-y-3 pt-1">
@@ -78,14 +86,14 @@
         🔥
       </button>
       <input id="chatInput" type="text" placeholder="講吓你而家嘅感受..." class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
-      <button onclick="sendMsg()" class="rounded-xl bg-teal-500 px-4 py-2 text-xs font-semibold text-slate-950">送出</button>
+      <button id="sendBtn" onclick="sendMsg()" class="rounded-xl bg-teal-500 px-4 py-2 text-xs font-semibold text-slate-950">送出</button>
     </div>
 
     <!-- Tab 2: Quick Grounding (Zero Token) -->
     <section id="tab-ground" class="hidden flex-1 overflow-y-auto px-5 py-6 space-y-6">
       <div class="text-center space-y-1">
-        <h2 class="text-base font-semibold text-white">🌬️ 4-7-8 呼吸練習</h2>
-        <p class="text-xs text-slate-400">免打字、完全免費 · 跟住圓圈節奏吸氣同呼氣</p>
+        <h2 id="groundTitle" class="text-base font-semibold text-white">🌬️ 4-7-8 呼吸練習</h2>
+        <p id="groundSub" class="text-xs text-slate-400">免打字、完全免費 · 跟住圓圈節奏吸氣同呼氣</p>
       </div>
 
       <div class="flex flex-col items-center justify-center py-4">
@@ -101,8 +109,8 @@
       </div>
 
       <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-2.5">
-        <h3 class="text-xs font-semibold text-slate-200">🌿 5-4-3-2-1 感官著陸（點擊完成）</h3>
-        <div class="space-y-2 text-xs">
+        <h3 id="sensoryTitle" class="text-xs font-semibold text-slate-200">🌿 5-4-3-2-1 感官著陸（點擊完成）</h3>
+        <div id="sensoryList" class="space-y-2 text-xs">
           <label class="flex items-center gap-2.5 text-slate-300"><input type="checkbox" class="accent-teal-400 h-4 w-4" /> 5 樣你而家見到嘅嘢</label>
           <label class="flex items-center gap-2.5 text-slate-300"><input type="checkbox" class="accent-teal-400 h-4 w-4" /> 4 樣你摸到／感覺到嘅質感</label>
           <label class="flex items-center gap-2.5 text-slate-300"><input type="checkbox" class="accent-teal-400 h-4 w-4" /> 3 樣你聽到嘅聲音</label>
@@ -116,10 +124,10 @@
     <section id="tab-memory" class="hidden flex-1 overflow-y-auto px-4 py-5 space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-semibold text-white">🧠 記憶保險箱</h2>
-          <p class="text-xs text-slate-400">只存重點摘要，無存逐字原文，你可隨時刪走</p>
+          <h2 id="memTitle" class="text-base font-semibold text-white">🧠 記憶保險箱</h2>
+          <p id="memSub" class="text-xs text-slate-400">只存重點摘要，無存逐字原文，你可隨時刪走</p>
         </div>
-        <button onclick="forgetAll()" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300">
+        <button id="forgetAllBtn" onclick="forgetAll()" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300">
           🧹 一鍵全清
         </button>
       </div>
@@ -176,13 +184,141 @@
       return res.json();
     }
 
+    let appLang = "zh";
+    const APP_I18N = {
+      zh: {
+        fbBtn: "💬 回饋",
+        fbPrompt: "歡迎留下你對 MindHarbor 的使用感想或建議（只有已開戶用戶可提交）：",
+        langBtn: "EN",
+        crisisBtn: "求助熱線",
+        modeVent: "🔥 焚化",
+        modeSession: "📝 單次",
+        modeJournal: "📓 長期",
+        styleListener: "🫂 純粹傾聽",
+        styleSocratic: "🧭 蘇格拉底提問",
+        styleAction: "🛠️ 理性行動派",
+        chatPlaceholder: "講吓你而家嘅感受...",
+        sendBtn: "送出",
+        groundTitle: "🌬️ 4-7-8 呼吸練習",
+        groundSub: "免打字、完全免費 · 跟住圓圈節奏吸氣同呼氣",
+        breathReady: "準備好",
+        breathTap: "按開始",
+        breathStart: "開始 4-7-8 呼吸",
+        breathStop: "停止練習",
+        phases: ["慢慢吸氣", "輕輕閉氣", "慢慢呼氣"],
+        sensoryTitle: "🌿 5-4-3-2-1 感官著陸（點擊完成）",
+        sensoryItems: [
+          "5 樣你而家見到嘅嘢",
+          "4 樣你摸到／感覺到嘅質感",
+          "3 樣你聽到嘅聲音",
+          "2 樣你聞到嘅氣味",
+          "1 樣口入面嘅味道 / 飲啖水",
+        ],
+        memTitle: "🧠 記憶保險箱",
+        memSub: "只存重點摘要，無存逐字原文，你可隨時刪走",
+        forgetAllBtn: "🧹 一鍵全清",
+        navChat: "💬 樹洞對話",
+        navGround: "🫶 急救箱",
+        navMemory: "🧠 記憶管理",
+        crisisAlert: "香港 24 小時支援熱線：\n• 撒瑪利亞防止自殺會：2389 2222\n• 生命熱線：2382 0000\n• 醫管局精神健康專線：2466 7350\n• 緊急求助：999",
+        adminQuota: "Admin 無限額 (∞)",
+        remQuota: (p) => `剩餘額度 ${p}%`,
+      },
+      en: {
+        fbBtn: "💬 Feedback",
+        fbPrompt: "Share your thoughts or suggestions for MindHarbor (registered users only):",
+        langBtn: "中文",
+        crisisBtn: "Hotlines",
+        modeVent: "🔥 Vent",
+        modeSession: "📝 Session",
+        modeJournal: "📓 Journal",
+        styleListener: "🫂 Listener",
+        styleSocratic: "🧭 Socratic",
+        styleAction: "🛠️ Action",
+        chatPlaceholder: "Share what's on your mind...",
+        sendBtn: "Send",
+        groundTitle: "🌬️ 4-7-8 Breathing",
+        groundSub: "Zero typing, always free · Follow the circle rhythm",
+        breathReady: "Ready",
+        breathTap: "Tap Start",
+        breathStart: "Start 4-7-8 Breathing",
+        breathStop: "Stop",
+        phases: ["Inhale slowly", "Hold gently", "Exhale slowly"],
+        sensoryTitle: "🌿 5-4-3-2-1 Sensory Grounding",
+        sensoryItems: [
+          "5 things you can see right now",
+          "4 things you can feel / touch",
+          "3 sounds you can hear",
+          "2 things you can smell",
+          "1 taste / take a sip of water",
+        ],
+        memTitle: "🧠 Memory Vault",
+        memSub: "Concise summaries only (no raw chat logs). Delete anytime.",
+        forgetAllBtn: "🧹 Wipe All",
+        navChat: "💬 Chat",
+        navGround: "🫶 Grounding",
+        navMemory: "🧠 Memory",
+        crisisAlert: "24h Support Hotlines (HK):\n• The Samaritans HK (English/Multilingual): 2896 0000\n• Samaritan Befrienders: 2389 2222\n• Suicide Prevention Services: 2382 0000\n• Emergency: 999",
+        adminQuota: "Admin Unlimited (∞)",
+        remQuota: (p) => `Remaining ${p}%`,
+      },
+    };
+
+    function applyAppLang(lang) {
+      appLang = lang === "en" ? "en" : "zh";
+      const t = APP_I18N[appLang];
+      document.getElementById("fbBtn").textContent = t.fbBtn;
+      document.getElementById("langBtn").textContent = t.langBtn;
+      document.getElementById("crisisBtn").textContent = t.crisisBtn;
+      document.getElementById("mode-vent").textContent = t.modeVent;
+      document.getElementById("mode-session").textContent = t.modeSession;
+      document.getElementById("mode-journal").textContent = t.modeJournal;
+      document.getElementById("style-listener").textContent = t.styleListener;
+      document.getElementById("style-socratic").textContent = t.styleSocratic;
+      document.getElementById("style-action").textContent = t.styleAction;
+      document.getElementById("chatInput").placeholder = t.chatPlaceholder;
+      document.getElementById("sendBtn").textContent = t.sendBtn;
+      document.getElementById("groundTitle").textContent = t.groundTitle;
+      document.getElementById("groundSub").textContent = t.groundSub;
+      if (!breathTimer) {
+        document.getElementById("breathLabel").textContent = t.breathReady;
+        document.getElementById("breathTimer").textContent = t.breathTap;
+        document.getElementById("breathBtn").textContent = t.breathStart;
+      }
+      document.getElementById("sensoryTitle").textContent = t.sensoryTitle;
+      document.getElementById("sensoryList").innerHTML = t.sensoryItems
+        .map((txt) => `<label class="flex items-center gap-2.5 text-slate-300"><input type="checkbox" class="accent-teal-400 h-4 w-4" /> ${txt}</label>`)
+        .join("");
+      document.getElementById("memTitle").textContent = t.memTitle;
+      document.getElementById("memSub").textContent = t.memSub;
+      document.getElementById("forgetAllBtn").textContent = t.forgetAllBtn;
+      document.getElementById("nav-chat").textContent = t.navChat;
+      document.getElementById("nav-ground").textContent = t.navGround;
+      document.getElementById("nav-memory").textContent = t.navMemory;
+    }
+
+    async function sendFeedback() {
+      const msg = prompt(APP_I18N[appLang].fbPrompt);
+      if (!msg || !msg.trim()) return;
+      const res = await apiCall("/api/feedback", "POST", { text: msg.trim() });
+      if (res?.text) alert(res.text);
+    }
+
+    async function toggleAppLang() {
+      const next = appLang === "zh" ? "en" : "zh";
+      applyAppLang(next);
+      await apiCall("/api/lang", "POST", { lang: next }).catch(() => {});
+    }
+
     async function syncMe() {
       try {
         const me = await apiCall("/api/me");
         if (!me || !me.registered) return;
+        applyAppLang(me.lang || "zh");
+        const t = APP_I18N[appLang];
         document.getElementById("budgetLabel").textContent = me.is_admin
-          ? "Admin 無限額 (∞)"
-          : `剩餘額度 ${(me.remaining_pct ?? 100).toFixed(1)}%`;
+          ? t.adminQuota
+          : t.remQuota((me.remaining_pct ?? 100).toFixed(1));
         setModeUI(me.memory_mode);
         renderMemories(me.memories || []);
       } catch (e) {
@@ -287,11 +423,12 @@
     syncMe();
 
     function openCrisis() {
-      alert("香港 24 小時支援熱線：\n• 撒瑪利亞防止自殺會：2389 2222\n• 生命熱線：2382 0000\n• 醫管局精神健康專線：2466 7350\n• 緊急求助：999");
+      alert(APP_I18N[appLang].crisisAlert);
     }
 
     let breathTimer = null;
     function toggleBreath() {
+      const t = APP_I18N[appLang];
       const btn = document.getElementById("breathBtn");
       const circle = document.getElementById("breathCircle");
       const label = document.getElementById("breathLabel");
@@ -299,19 +436,19 @@
       if (breathTimer) {
         clearInterval(breathTimer);
         breathTimer = null;
-        btn.textContent = "開始 4-7-8 呼吸";
-        label.textContent = "準備好";
-        timerEl.textContent = "按開始";
+        btn.textContent = t.breathStart;
+        label.textContent = t.breathReady;
+        timerEl.textContent = t.breathTap;
         circle.style.transform = "scale(1)";
         return;
       }
       const phases = [
-        { name: "慢慢吸氣", secs: 4, scale: "scale(1.18)" },
-        { name: "輕輕閉氣", secs: 7, scale: "scale(1.18)" },
-        { name: "慢慢呼氣", secs: 8, scale: "scale(0.88)" },
+        { name: t.phases[0], secs: 4, scale: "scale(1.18)" },
+        { name: t.phases[1], secs: 7, scale: "scale(1.18)" },
+        { name: t.phases[2], secs: 8, scale: "scale(0.88)" },
       ];
       let p = 0, rem = phases[0].secs;
-      btn.textContent = "停止練習";
+      btn.textContent = t.breathStop;
       const tick = () => {
         label.textContent = phases[p].name;
         timerEl.textContent = `${rem}s`;
