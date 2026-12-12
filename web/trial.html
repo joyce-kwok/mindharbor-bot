@@ -290,8 +290,12 @@
     }
 
     // Web Trial Session
+    const urlCodeInit = new URLSearchParams(location.search).get("code");
     let webSessionId = localStorage.getItem("mh_web_trial_sid");
-    if (!webSessionId) {
+    if (urlCodeInit && urlCodeInit.trim()) {
+      webSessionId = "web_" + urlCodeInit.trim().toLowerCase().replace(/[^a-z0-9]/g, "") + "_" + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem("mh_web_trial_sid", webSessionId);
+    } else if (!webSessionId) {
       webSessionId = "web_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
       localStorage.setItem("mh_web_trial_sid", webSessionId);
     }

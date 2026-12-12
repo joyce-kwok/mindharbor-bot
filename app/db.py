@@ -246,7 +246,7 @@ class Database:
             (user_id, today, now),
         )
         await self.conn.execute(
-            "INSERT INTO platform_accounts (platform, platform_user_id, user_id, created_at) VALUES (?, ?, ?, ?)",
+            "INSERT OR REPLACE INTO platform_accounts (platform, platform_user_id, user_id, created_at) VALUES (?, ?, ?, ?)",
             (platform, str(platform_user_id), user_id, now),
         )
         await self.conn.execute(
