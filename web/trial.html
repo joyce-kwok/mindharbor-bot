@@ -87,29 +87,29 @@
       </div>
     </div>
 
-    <!-- Invite Lock Banner (if not started) -->
-    <div id="lockCard" class="rounded-2xl festive-card p-6 text-center space-y-4">
-      <div class="space-y-1">
-        <h2 class="text-lg font-bold text-white flex items-center justify-center gap-2">
-          <span>🔑</span> <span id="txt-lock-title">輸入邀請碼解鎖網頁試用</span>
-        </h2>
-        <p id="txt-lock-desc" class="text-xs text-slate-300">請輸入親友邀請碼以開始單次傾訴（用量合併計入該邀請碼額度）。</p>
+    <!-- Gate / Validation Screen (visible if validating or invalid) -->
+    <div id="lockCard" class="rounded-2xl festive-card p-6 sm:p-8 text-center space-y-4">
+      <div id="gateLoading" class="space-y-3 py-6">
+        <div class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-amber-400 border-t-transparent"></div>
+        <p id="txt-gate-loading" class="text-sm font-medium text-amber-200">正在驗證邀請碼並連線 MindHarbor...</p>
       </div>
-      <div class="flex max-w-md mx-auto gap-2">
-        <input
-          id="trialInviteInput"
-          type="text"
-          placeholder="例如：MH-A1B2C3"
-          class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none uppercase"
-        />
-        <button
-          onclick="activateTrial()"
-          class="rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition"
-        >
-          <span id="txt-start-btn">開始傾訴</span>
-        </button>
+
+      <div id="gateError" class="hidden space-y-3 py-4">
+        <span class="text-3xl">🔒</span>
+        <h2 id="txt-gate-err-title" class="text-base font-bold text-rose-300">需要有效邀請碼</h2>
+        <p id="txt-gate-err-desc" class="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
+          網頁試用版僅限持有親友邀請碼之用戶使用。請返回主頁輸入有效邀請碼解鎖。
+        </p>
+        <div class="pt-2">
+          <a
+            href="/"
+            id="btn-gate-back"
+            class="inline-block rounded-xl bg-amber-500 px-6 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition"
+          >
+            ← 返回主頁輸入邀請碼
+          </a>
+        </div>
       </div>
-      <p id="lockError" class="text-xs text-rose-400 hidden"></p>
     </div>
 
     <!-- Chat Card (visible once activated) -->
@@ -315,17 +315,16 @@
         groundBtn: "急救箱",
         feedbackBtn: "回饋",
         notice: "<strong>網頁版功能提示：</strong>目前網頁版為「單次傾訴體驗模式」，功能有限（僅提供單次傾訴、情緒小結卡、急救箱及熱線；不支援跨日長期記憶與定時打卡）。<strong>所有對話用量皆合併計入同一用戶額度</strong>。若想解鎖完整 30 天長期陪伴體驗，請使用 Telegram 或 Discord。",
-        lockTitle: "輸入邀請碼解鎖網頁試用",
-        lockDesc: "請輸入親友邀請碼以開始單次傾訴（用量合併計入該邀請碼額度）。",
-        invitePlaceholder: "例如：MH-A1B2C3",
-        startBtn: "開始傾訴",
+        connecting: "正在驗證邀請碼並連線 MindHarbor...",
+        gateErrTitle: "需要有效邀請碼",
+        noCodeErr: "未檢測到邀請碼。網頁試用版需持親友邀請碼進入，請返回主頁輸入有效邀請碼解鎖。",
+        invalidCodeErr: "此邀請碼無效或名額已滿。請返回主頁重新確認。",
+        gateBackBtn: "← 返回主頁輸入邀請碼",
         sessionStatus: "單次傾訴模式中 · 對話不留長期紀錄",
         endBtn: "📝 結束並出卡片",
         chatPlaceholder: "講吓你而家嘅感受...（按 Enter 發送）",
         sendBtn: "送出",
-        connecting: "🎄 正在驗證邀請碼並連線 MindHarbor...",
         connErr: "❌ 無法連線伺服器，請稍後重試。",
-        codeRequired: "請先輸入邀請碼。",
         endingMsg: "🎄 正在為你總結今次傾訴，產生專屬情緒小結卡片...",
         cardTitle: "🎁 聖誕與新年專屬情緒小結卡片",
         cardFoot: "✨ 本次單次傾訴已圓滿完成，對話原文已安全銷毀。祝你每天身心平靜！",
@@ -340,17 +339,16 @@
         groundBtn: "First-Aid",
         feedbackBtn: "Feedback",
         notice: "<strong>Web Trial Notice:</strong> This web trial is limited to a single-session venting trial (includes summary card, grounding tools, and crisis hotlines; long-term memory & scheduled check-ins require Telegram/Discord). <strong>All usage counts toward your shared trial quota.</strong>",
-        lockTitle: "Enter Invite Code to Unlock Web Trial",
-        lockDesc: "Enter your invite code to begin a single venting session (quota is shared).",
-        invitePlaceholder: "e.g. MH-A1B2C3",
-        startBtn: "Start Venting",
+        connecting: "Validating invite code and connecting to MindHarbor...",
+        gateErrTitle: "Valid Invite Code Required",
+        noCodeErr: "No invite code detected. The web trial requires a personal invite code. Please return to the homepage to enter your code.",
+        invalidCodeErr: "This invite code is invalid or expired. Please return to the homepage to check.",
+        gateBackBtn: "← Back to Home to Enter Code",
         sessionStatus: "Single Session Mode · No logs retained",
         endBtn: "📝 End & Get Card",
         chatPlaceholder: "Share what's on your mind... (Press Enter to send)",
         sendBtn: "Send",
-        connecting: "🎄 Validating invite code and connecting...",
         connErr: "❌ Unable to connect to server. Please try again later.",
-        codeRequired: "Please enter an invite code first.",
         endingMsg: "🎄 Generating your emotional summary card...",
         cardTitle: "🎁 Emotional Summary Card",
         cardFoot: "✨ Session completed. Chat transcript has been safely wiped. Wishing you peace of mind!",
@@ -370,10 +368,12 @@
       document.getElementById("txt-ground-btn").textContent = t.groundBtn;
       document.getElementById("txt-feedback-btn").textContent = t.feedbackBtn;
       document.getElementById("txt-notice").innerHTML = t.notice;
-      document.getElementById("txt-lock-title").textContent = t.lockTitle;
-      document.getElementById("txt-lock-desc").textContent = t.lockDesc;
-      document.getElementById("trialInviteInput").placeholder = t.invitePlaceholder;
-      document.getElementById("txt-start-btn").textContent = t.startBtn;
+      const loadEl = document.getElementById("txt-gate-loading");
+      if (loadEl) loadEl.textContent = t.connecting;
+      const errTitle = document.getElementById("txt-gate-err-title");
+      if (errTitle) errTitle.textContent = t.gateErrTitle;
+      const backBtn = document.getElementById("btn-gate-back");
+      if (backBtn) backBtn.textContent = t.gateBackBtn;
       const statusEl = document.getElementById("txt-session-status");
       if (statusEl) statusEl.textContent = t.sessionStatus;
       const endBtn = document.getElementById("txt-end-btn");
@@ -390,38 +390,23 @@
 
     applyTrialLang(trialLang);
 
-    // Prefill code from URL or localStorage
-    const urlParams = new URLSearchParams(location.search);
-    let codeParam = urlParams.get("code") || localStorage.getItem(INVITE_STORAGE_KEY) || "";
-    if (codeParam) {
-      codeParam = codeParam.trim().toUpperCase();
-      document.getElementById("trialInviteInput").value = codeParam;
-      localStorage.setItem(INVITE_STORAGE_KEY, codeParam);
-      activateTrial();
-    }
-
     async function activateTrial() {
-      const inp = document.getElementById("trialInviteInput");
-      let code = inp.value.trim().toUpperCase();
-      if (!code) {
-        code = (localStorage.getItem(INVITE_STORAGE_KEY) || "").trim().toUpperCase();
-        if (code) inp.value = code;
-      }
-      const errEl = document.getElementById("lockError");
-      errEl.classList.add("hidden");
+      const urlCode = new URLSearchParams(location.search).get("code");
+      let code = (urlCode || localStorage.getItem(INVITE_STORAGE_KEY) || "").trim().toUpperCase();
 
+      const loadingEl = document.getElementById("gateLoading");
+      const errEl = document.getElementById("gateError");
+      const errDescEl = document.getElementById("txt-gate-err-desc");
       const t = TRIAL_I18N[trialLang];
 
       if (!code) {
-        errEl.textContent = t.codeRequired;
+        loadingEl.classList.add("hidden");
         errEl.classList.remove("hidden");
+        errDescEl.textContent = t.noCodeErr;
         return;
       }
 
       localStorage.setItem(INVITE_STORAGE_KEY, code);
-      errEl.textContent = t.connecting;
-      errEl.className = "text-xs text-amber-300";
-      errEl.classList.remove("hidden");
 
       try {
         const res = await fetch(`${API_BASE}/api/web/start`, {
@@ -431,8 +416,9 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          errEl.className = "text-xs text-rose-400";
-          errEl.textContent = `❌ ${data.detail || "驗證失敗，請檢查邀請碼"}`;
+          loadingEl.classList.add("hidden");
+          errEl.classList.remove("hidden");
+          errDescEl.textContent = `❌ ${data.detail || t.invalidCodeErr}`;
           return;
         }
 
@@ -441,10 +427,13 @@
         document.getElementById("chatCard").classList.remove("hidden");
         appendBubble("assistant", data.greeting);
       } catch (e) {
-        errEl.className = "text-xs text-rose-400";
-        errEl.textContent = t.connErr;
+        loadingEl.classList.add("hidden");
+        errEl.classList.remove("hidden");
+        errDescEl.textContent = t.connErr;
       }
     }
+
+    activateTrial();
 
     function appendBubble(role, text) {
       const box = document.getElementById("trialChatMessages");
