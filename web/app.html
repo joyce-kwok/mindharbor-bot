@@ -68,15 +68,6 @@
       </div>
 
       <div id="chatMessages" class="space-y-3 pt-1">
-        <div class="max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-200 leading-relaxed">
-          夜晚好呀，今日過得點？如果想純粹呻吓、唔想留任何紀錄，可以隨時轉去上面「🔥 焚化」模式。
-        </div>
-        <div class="ml-auto max-w-[82%] rounded-2xl rounded-tr-sm bg-teal-600 px-3.5 py-2.5 text-sm text-white leading-relaxed">
-          呢排返工好大壓力，覺得自己點做都唔夠好…
-        </div>
-        <div class="max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-200 leading-relaxed">
-          辛苦你喇，成日覺得自己唔夠好其實好攰。我喺度聽緊，唔急住解決，你想講邊一件事最令你覺得唞唔到氣？
-        </div>
       </div>
     </section>
 
@@ -295,6 +286,7 @@
       document.getElementById("nav-chat").textContent = t.navChat;
       document.getElementById("nav-ground").textContent = t.navGround;
       document.getElementById("nav-memory").textContent = t.navMemory;
+      if (typeof renderLocalChat === "function" && getLocalChat().length === 0) renderLocalChat();
     }
 
     async function sendFeedback() {
@@ -381,45 +373,124 @@
       btn.className = "style-pill shrink-0 rounded-full border border-teal-500/40 bg-teal-500/15 px-3 py-1 text-teal-200";
     }
 
+    const CHAT_STORAGE_KEY = "mindharbor_client_chat_v1";
+
+    function getLocalChat() {
+      try {
+        return JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalTurn(role, text) {
+      try {
+        const history = getLocalChat();
+        history.push({ role, text, ts: Date.now() });
+        if (history.length > 60) history.splice(0, history.length - 60);
+        localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(history));
+      } catch (e) {
+        console.warn("localStorage error:", e);
+      }
+    }
+
+    function clearLocalChat() {
+      try {
+        localStorage.removeItem(CHAT_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    function renderLocalChat() {
+      const box = document.getElementById("chatMessages");
+      if (!box) return;
+      box.innerHTML = "";
+      const history = getLocalChat();
+      if (!history || history.length === 0) {
+        const greeting = document.createElement("div");
+        greeting.className = "max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-200 leading-relaxed";
+        greeting.textContent = appLang === "en"
+          ? "Hello, I am here listening. How was your day? Feel free to share anytime."
+          : "你好呀，我喺度聽緊。今日過得點？有咩想講隨時打字同我傾。";
+        box.appendChild(greeting);
+        return;
+      }
+
+      for (const item of history) {
+        const div = document.createElement("div");
+        if (item.role === "user") {
+          div.className = "ml-auto max-w-[82%] rounded-2xl rounded-tr-sm bg-teal-600 px-3.5 py-2.5 text-sm text-white";
+        } else {
+          div.className = "max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-200 leading-relaxed";
+        }
+        div.textContent = item.text;
+        box.appendChild(div);
+      }
+      box.parentElement.scrollTop = box.parentElement.scrollHeight;
+    }
+
     async function sendMsg() {
       const inp = document.getElementById("chatInput");
       const val = inp.value.trim();
       if (!val) return;
       const box = document.getElementById("chatMessages");
+
+      // 1. User message
       const div = document.createElement("div");
       div.className = "ml-auto max-w-[82%] rounded-2xl rounded-tr-sm bg-teal-600 px-3.5 py-2.5 text-sm text-white";
       div.textContent = val;
       box.appendChild(div);
+      saveLocalTurn("user", val);
+
       inp.value = "";
       box.parentElement.scrollTop = box.parentElement.scrollHeight;
 
+      // 2. Typing indicator
+      const typingDiv = document.createElement("div");
+      typingDiv.id = "miniAppTyping";
+      typingDiv.className = "max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900/80 border border-slate-800 px-3.5 py-2 text-xs text-teal-400 italic flex items-center gap-1.5";
+      typingDiv.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>' + (appLang === "en" ? "MindHarbor is typing..." : "MindHarbor 思考緊...");
+      box.appendChild(typingDiv);
+      box.parentElement.scrollTop = box.parentElement.scrollHeight;
+
+      const sendBtn = document.getElementById("sendBtn");
+      if (sendBtn) sendBtn.disabled = true;
+
       try {
         const res = await apiCall("/api/chat", "POST", { text: val });
+        typingDiv.remove();
         if (res?.text) {
           const reply = document.createElement("div");
           reply.className = "max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-200 leading-relaxed";
           reply.textContent = res.text;
           box.appendChild(reply);
+          saveLocalTurn("assistant", res.text);
           box.parentElement.scrollTop = box.parentElement.scrollHeight;
           syncMe();
         }
       } catch (e) {
+        typingDiv.remove();
         console.warn("Chat API error:", e);
+      } finally {
+        if (sendBtn) sendBtn.disabled = false;
       }
     }
 
     async function burnChat() {
+      clearLocalChat();
       document.getElementById("chatMessages").innerHTML =
-        '<div class="text-center text-xs text-slate-500 py-8">🔥 剛才嘅暫存對話已經徹底焚毀</div>';
+        '<div class="text-center text-xs text-slate-500 py-8">🔥 剛才嘅暫存對話已經徹底焚毀（本機紀錄亦已清除）</div>';
       await apiCall("/api/burn", "POST").catch(() => {});
     }
 
     async function forgetAll() {
+      clearLocalChat();
       document.getElementById("memoryList").innerHTML =
         '<p class="text-center text-xs text-slate-500 py-8">📭 所有長期記憶已清空</p>';
       await apiCall("/api/forget", "POST").catch(() => {});
+      renderLocalChat();
     }
 
+    renderLocalChat();
     syncMe();
 
     function openCrisis() {
