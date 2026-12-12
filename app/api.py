@@ -253,6 +253,24 @@ def create_api(settings: Settings, core: MindHarborCore) -> FastAPI:
         resp = await core.handle_end_session("web", sid)
         return {"text": resp.text}
 
+    @api.post("/api/web/feedback")
+    async def web_feedback(payload: TextPayload, x_session_id: str | None = Header(default=None)) -> dict:
+        sid = (x_session_id or "").strip()
+        if not sid:
+            sid = "web_guest"
+        resp = await core.handle_feedback("web", sid, payload.text)
+        if resp.action == "forward_feedback" and settings.telegram_bot_token:
+            import httpx
+            p = resp.payload or {}
+            note = f"📩 MindHarbor 試用回饋 (網頁版)\n• Session: {sid}\n• 內容: {p.get('feedback_text', payload.text)}"
+            async with httpx.AsyncClient(timeout=10) as client:
+                for aid in [x.strip() for x in settings.admin_telegram_ids.split(",") if x.strip()]:
+                    try:
+                        await client.post(f"https://api.telegram.org/bot{settings.telegram_bot_token}/sendMessage", json={"chat_id": aid, "text": note})
+                    except Exception:
+                        pass
+        return {"text": resp.text}
+
     web_dir = Path(__file__).resolve().parent.parent / "web"
     if web_dir.is_dir():
         api.mount("/", StaticFiles(directory=str(web_dir), html=True), name="web")

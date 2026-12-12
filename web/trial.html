@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindHarbor 心靈樹洞 — 網頁單次傾訴試用</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .snow-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: rgba(255, 255, 255, 0.7);
+      user-select: none;
+      animation-name: fall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.85; }
+      100% { transform: translateY(105vh) rotate(360deg); opacity: 0.15; }
+    }
+    .festive-card {
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(6, 78, 59, 0.3) 100%);
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.12), 0 0 50px rgba(13, 148, 136, 0.1);
+    }
+    @keyframes breathePulse {
+      0% { transform: scale(0.85); opacity: 0.7; }
+      50% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(0.85); opacity: 0.7; }
+    }
+    .breathe-circle {
+      animation: breathePulse 8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-teal-500/30 min-h-screen flex flex-col relative">
+  <div class="snow-container" id="snowContainer"></div>
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-slate-900/80 backdrop-blur px-4 py-3 sticky top-0 z-30">
+    <div class="mx-auto max-w-3xl flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="/" class="text-xs text-slate-400 hover:text-white transition flex items-center gap-1">
+          <span>←</span> <span id="txt-back">返回主頁</span>
+        </a>
+        <div class="h-4 w-px bg-slate-800"></div>
+        <span class="text-sm font-bold text-white flex items-center gap-1.5">
+          <span>🎄</span> <span id="txt-title">MindHarbor 網頁單次試用</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <button onclick="openModal('hotlineModal')" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-rose-300 hover:bg-rose-500/20 transition">
+          🆘 <span id="txt-hotline-btn">求助熱線</span>
+        </button>
+        <button onclick="openModal('groundModal')" class="rounded-lg border border-teal-500/40 bg-teal-500/10 px-2.5 py-1.5 text-teal-300 hover:bg-teal-500/20 transition">
+          🫶 <span id="txt-ground-btn">急救箱</span>
+        </button>
+        <button onclick="openModal('feedbackModal')" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-slate-300 hover:bg-slate-700 transition">
+          📩 <span id="txt-feedback-btn">回饋</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="mx-auto max-w-3xl w-full flex-1 p-4 sm:p-6 flex flex-col space-y-4 relative z-10">
+    <!-- Notice Banner -->
+    <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-200 leading-relaxed flex items-start gap-2.5">
+      <span class="text-base shrink-0">⚠️</span>
+      <div id="txt-notice">
+        <strong>網頁版功能提示：</strong>目前網頁版為「單次傾訴體驗模式」，功能有限（僅提供單次傾訴、情緒小結卡、急救箱及熱線；不支援跨日長期記憶與定時打卡）。<strong>所有對話用量皆合併計入同一用戶額度</strong>。若想解鎖完整 30 天長期陪伴體驗，請使用 Telegram 或 Discord。
+      </div>
+    </div>
+
+    <!-- Invite Lock Banner (if not started) -->
+    <div id="lockCard" class="rounded-2xl festive-card p-6 text-center space-y-4">
+      <div class="space-y-1">
+        <h2 class="text-lg font-bold text-white flex items-center justify-center gap-2">
+          <span>🔑</span> <span id="txt-lock-title">輸入邀請碼解鎖網頁試用</span>
+        </h2>
+        <p id="txt-lock-desc" class="text-xs text-slate-300">請輸入親友邀請碼以開始單次傾訴（用量合併計入該邀請碼額度）。</p>
+      </div>
+      <div class="flex max-w-md mx-auto gap-2">
+        <input
+          id="trialInviteInput"
+          type="text"
+          placeholder="例如：MH-A1B2C3"
+          class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none uppercase"
+        />
+        <button
+          onclick="activateTrial()"
+          class="rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition"
+        >
+          <span id="txt-start-btn">開始傾訴</span>
+        </button>
+      </div>
+      <p id="lockError" class="text-xs text-rose-400 hidden"></p>
+    </div>
+
+    <!-- Chat Card (visible once activated) -->
+    <div id="chatCard" class="hidden flex-1 flex flex-col rounded-2xl festive-card overflow-hidden">
+      <!-- Session Bar -->
+      <div class="border-b border-slate-800/80 bg-slate-900/60 px-4 py-2.5 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-2 text-slate-300">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>單次傾訴模式中 · 對話不留長期紀錄</span>
+        </div>
+        <button
+          onclick="endWebChat()"
+          class="rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-rose-300 font-medium hover:bg-rose-500/25 transition"
+        >
+          📝 結束並出卡片
+        </button>
+      </div>
+
+      <!-- Messages Box -->
+      <div id="trialChatMessages" class="flex-1 min-h-[360px] max-h-[550px] overflow-y-auto space-y-3 p-4 text-sm bg-slate-950/60">
+      </div>
+
+      <!-- Input Bar -->
+      <div class="border-t border-slate-800/80 bg-slate-900/80 p-3 flex gap-2">
+        <input
+          id="trialChatInput"
+          type="text"
+          placeholder="講吓你而家嘅感受...（按 Enter 發送）"
+          onkeydown="if(event.key==='Enter') sendTrialChat()"
+          class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+        />
+        <button
+          id="btnTrialSend"
+          onclick="sendTrialChat()"
+          class="rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition"
+        >
+          送出
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Grounding Modal (急救箱) -->
+  <div id="groundModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="max-w-lg w-full rounded-2xl border border-teal-500/40 bg-slate-900 p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span>🫶</span> <span>情緒急救箱（不扣試用額度）</span>
+        </h3>
+        <button onclick="closeModal('groundModal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <!-- 4-7-8 Breathing -->
+      <div class="space-y-3 text-center rounded-xl bg-slate-950/80 p-5 border border-slate-800">
+        <h4 class="text-sm font-semibold text-teal-300">🌬️ 4-7-8 呼吸放鬆法</h4>
+        <p class="text-xs text-slate-400">深深吸氣 4 秒 → 屏住呼吸 7 秒 → 緩慢吐氣 8 秒</p>
+        <div class="py-4 flex justify-center">
+          <div class="w-24 h-24 rounded-full border-4 border-teal-400 bg-teal-500/20 breathe-circle flex items-center justify-center text-xs font-semibold text-teal-200">
+            放鬆呼吸
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-4-3-2-1 Grounding -->
+      <div class="space-y-2 rounded-xl bg-slate-950/80 p-4 border border-slate-800 text-xs text-slate-300 leading-relaxed">
+        <h4 class="text-sm font-semibold text-amber-300">🧭 5-4-3-2-1 感官著陸法</h4>
+        <ul class="space-y-1 text-slate-400">
+          <li>• <strong>5 件看見的事物</strong>：留意房間裡的顏色或光線</li>
+          <li>• <strong>4 種觸摸得到的感覺</strong>：手指按著桌面或衣服質感</li>
+          <li>• <strong>3 種聽到的聲音</strong>：時鐘、風聲或冷氣聲</li>
+          <li>• <strong>2 種聞到的氣味</strong>：空氣、咖啡或紙張的味道</li>
+          <li>• <strong>1 個當下的正面感受</strong>：感謝自己此刻正好好呼吸</li>
+        </ul>
+      </div>
+
+      <button onclick="closeModal('groundModal')" class="w-full rounded-xl bg-teal-600 py-2.5 text-xs font-bold text-white hover:bg-teal-500 transition">
+        明白，回到傾訴
+      </button>
+    </div>
+  </div>
+
+  <!-- Hotline Modal (求助熱線) -->
+  <div id="hotlineModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="max-w-md w-full rounded-2xl border border-rose-500/40 bg-slate-900 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span>🆘</span> <span>香港 24 小時支援熱線</span>
+        </h3>
+        <button onclick="closeModal('hotlineModal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        MindHarbor 為 AI 陪伴工具，<strong>並非</strong>緊急醫療機構。若你或身邊人正處於急性危機或自傷風險，請立刻致電以下專業機構求助：
+      </p>
+      <div class="space-y-2 text-xs">
+        <div class="flex justify-between items-center rounded-xl bg-slate-950 p-3 border border-slate-800">
+          <div><p class="font-semibold text-white">生命熱線</p><p class="text-slate-400">24 小時情緒支援</p></div>
+          <a href="tel:23820000" class="rounded-lg bg-rose-500/20 px-3 py-1.5 font-bold text-rose-300 hover:bg-rose-500/30">2382 0000</a>
+        </div>
+        <div class="flex justify-between items-center rounded-xl bg-slate-950 p-3 border border-slate-800">
+          <div><p class="font-semibold text-white">香港撒瑪利亞防止自殺會</p><p class="text-slate-400">24 小時情緒支援</p></div>
+          <a href="tel:23892222" class="rounded-lg bg-rose-500/20 px-3 py-1.5 font-bold text-rose-300 hover:bg-rose-500/30">2389 2222</a>
+        </div>
+        <div class="flex justify-between items-center rounded-xl bg-slate-950 p-3 border border-slate-800">
+          <div><p class="font-semibold text-white">醫院管理局精神健康專線</p><p class="text-slate-400">24 小時精神健康支援</p></div>
+          <a href="tel:24667350" class="rounded-lg bg-rose-500/20 px-3 py-1.5 font-bold text-rose-300 hover:bg-rose-500/30">2466 7350</a>
+        </div>
+        <div class="flex justify-between items-center rounded-xl bg-slate-950 p-3 border border-slate-800">
+          <div><p class="font-semibold text-white">明愛向晴軒</p><p class="text-slate-400">24 小時危機熱線</p></div>
+          <a href="tel:18288" class="rounded-lg bg-rose-500/20 px-3 py-1.5 font-bold text-rose-300 hover:bg-rose-500/30">18288</a>
+        </div>
+        <div class="flex justify-between items-center rounded-xl bg-rose-950/30 p-3 border border-rose-800/60">
+          <div><p class="font-bold text-rose-200">緊急救援電話</p><p class="text-rose-400">即時危急救援</p></div>
+          <a href="tel:999" class="rounded-lg bg-rose-600 px-3.5 py-1.5 font-bold text-white hover:bg-rose-500">999</a>
+        </div>
+      </div>
+      <button onclick="closeModal('hotlineModal')" class="w-full rounded-xl bg-slate-800 py-2.5 text-xs font-semibold text-slate-300 hover:bg-slate-700 transition">
+        關閉
+      </button>
+    </div>
+  </div>
+
+  <!-- Feedback Modal (意見回饋) -->
+  <div id="feedbackModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="max-w-md w-full rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span>📩</span> <span>試用意見回饋</span>
+        </h3>
+        <button onclick="closeModal('feedbackModal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        多謝你參與親友試用！有咩覺得唔順手或想改進？隨時寫低，我哋會即時收到並持續調整。
+      </p>
+      <textarea
+        id="feedbackInput"
+        rows="4"
+        placeholder="例如：希望回覆更精簡 / 某功能唔太明白..."
+        class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+      ></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('feedbackModal')" class="rounded-xl px-4 py-2 text-xs text-slate-400 hover:text-white">取消</button>
+        <button onclick="submitWebFeedback()" id="btnSubmitFeedback" class="rounded-xl bg-teal-600 px-5 py-2 text-xs font-bold text-white hover:bg-teal-500 transition">
+          送出回饋
+        </button>
+      </div>
+      <p id="feedbackStatus" class="text-xs text-emerald-400 hidden"></p>
+    </div>
+  </div>
+
+  <script>
+    // --- Christmas Falling Snow ---
+    function initSnow() {
+      const container = document.getElementById("snowContainer");
+      if (!container) return;
+      const count = 25;
+      const flakes = ["❄", "❅", "❆", "•", "✨"];
+      for (let i = 0; i < count; i++) {
+        const span = document.createElement("span");
+        span.className = "snowflake";
+        span.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+        span.style.left = Math.random() * 100 + "vw";
+        span.style.fontSize = (Math.random() * 14 + 10) + "px";
+        span.style.opacity = Math.random() * 0.7 + 0.3;
+        span.style.animationDuration = (Math.random() * 7 + 6) + "s";
+        span.style.animationDelay = (Math.random() * 8) + "s";
+        container.appendChild(span);
+      }
+    }
+    initSnow();
+
+    // Modals
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    // Web Trial Session
+    let webSessionId = localStorage.getItem("mh_web_trial_sid");
+    if (!webSessionId) {
+      webSessionId = "web_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      localStorage.setItem("mh_web_trial_sid", webSessionId);
+    }
+
+    let isTrialActive = false;
+
+    // Prefill code from URL
+    const urlParams = new URLSearchParams(location.search);
+    const codeParam = urlParams.get("code");
+    if (codeParam) {
+      document.getElementById("trialInviteInput").value = codeParam.trim().toUpperCase();
+      activateTrial();
+    }
+
+    async function activateTrial() {
+      const inp = document.getElementById("trialInviteInput");
+      const code = inp.value.trim().toUpperCase();
+      const errEl = document.getElementById("lockError");
+      errEl.classList.add("hidden");
+
+      if (!code) {
+        errEl.textContent = "請先輸入邀請碼。";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      errEl.textContent = "🎄 正在驗證邀請碼並連線 MindHarbor...";
+      errEl.className = "text-xs text-amber-300";
+      errEl.classList.remove("hidden");
+
+      try {
+        const res = await fetch("/api/web/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ invite_code: code, session_id: webSessionId, lang: "zh" })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.className = "text-xs text-rose-400";
+          errEl.textContent = `❌ ${data.detail || "驗證失敗，請檢查邀請碼"}`;
+          return;
+        }
+
+        isTrialActive = true;
+        document.getElementById("lockCard").classList.add("hidden");
+        document.getElementById("chatCard").classList.remove("hidden");
+        appendBubble("assistant", data.greeting);
+      } catch (e) {
+        errEl.className = "text-xs text-rose-400";
+        errEl.textContent = "❌ 無法連線伺服器，請稍後重試。";
+      }
+    }
+
+    function appendBubble(role, text) {
+      const box = document.getElementById("trialChatMessages");
+      const div = document.createElement("div");
+      if (role === "user") {
+        div.className = "ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-teal-600 px-4 py-2.5 text-white leading-relaxed";
+      } else {
+        div.className = "max-w-[88%] rounded-2xl rounded-tl-sm bg-slate-900 border border-slate-800 px-4 py-2.5 text-slate-200 leading-relaxed";
+      }
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendTrialChat() {
+      const inp = document.getElementById("trialChatInput");
+      const val = inp.value.trim();
+      if (!val) return;
+
+      appendBubble("user", val);
+      inp.value = "";
+
+      const box = document.getElementById("trialChatMessages");
+      const typingDiv = document.createElement("div");
+      typingDiv.id = "trialTyping";
+      typingDiv.className = "max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900/80 border border-slate-800 px-3 py-1.5 text-xs text-amber-300 italic flex items-center gap-1.5";
+      typingDiv.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> MindHarbor 思考緊...';
+      box.appendChild(typingDiv);
+      box.scrollTop = box.scrollHeight;
+
+      const btn = document.getElementById("btnTrialSend");
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await fetch("/api/web/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: webSessionId, text: val })
+        });
+        typingDiv.remove();
+        const data = await res.json();
+        if (!res.ok) {
+          appendBubble("assistant", `⚠️ ${data.detail || "發送失敗"}`);
+        } else {
+          appendBubble("assistant", data.text);
+        }
+      } catch (e) {
+        typingDiv.remove();
+        appendBubble("assistant", "⚠️ 連線異常，請稍後重試。");
+      } finally {
+        if (btn) btn.disabled = false;
+        document.getElementById("trialChatInput").focus();
+      }
+    }
+
+    async function endWebChat() {
+      const box = document.getElementById("trialChatMessages");
+      const loading = document.createElement("div");
+      loading.className = "text-center text-xs text-amber-300 py-3 animate-pulse";
+      loading.textContent = "🎄 正在為你總結今次傾訴，產生專屬情緒小結卡片...";
+      box.appendChild(loading);
+      box.scrollTop = box.scrollHeight;
+
+      try {
+        const res = await fetch("/api/web/end", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: webSessionId })
+        });
+        loading.remove();
+        const data = await res.json();
+        if (res.ok) {
+          const card = document.createElement("div");
+          card.className = "rounded-xl border border-amber-500/50 bg-amber-950/30 p-4 text-slate-100 space-y-2 leading-relaxed";
+          card.innerHTML = `<div class="text-xs font-bold text-amber-300 uppercase tracking-wide">🎁 聖誕專屬情緒小結卡片</div><div class="whitespace-pre-line text-sm">${data.text}</div><div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">✨ 本次單次傾訴已圓滿完成，對話原文已安全銷毀。祝你聖誕快樂、每天身心平靜！</div>`;
+          box.appendChild(card);
+          box.scrollTop = box.scrollHeight;
+        } else {
+          appendBubble("assistant", `⚠️ ${data.detail || "結束失敗"}`);
+        }
+      } catch (e) {
+        loading.remove();
+        appendBubble("assistant", "⚠️ 連線異常。");
+      }
+    }
+
+    async function submitWebFeedback() {
+      const inp = document.getElementById("feedbackInput");
+      const val = inp.value.trim();
+      const status = document.getElementById("feedbackStatus");
+      if (!val) return;
+
+      const btn = document.getElementById("btnSubmitFeedback");
+      btn.disabled = true;
+
+      try {
+        const res = await fetch("/api/web/feedback", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-session-id": webSessionId
+          },
+          body: JSON.stringify({ text: val })
+        });
+        const data = await res.json();
+        status.textContent = "✅ 回饋已成功送達，非常感謝你的寶貴意見！";
+        status.classList.remove("hidden");
+        inp.value = "";
+        setTimeout(() => closeModal("feedbackModal"), 1800);
+      } catch (e) {
+        status.textContent = "⚠️ 送出失敗，請稍後重試。";
+        status.className = "text-xs text-rose-400";
+        status.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

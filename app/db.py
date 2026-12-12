@@ -205,6 +205,21 @@ class Database:
         if not inv:
             return False, "invalid_code", None
         if inv["redeemed_by_user_id"] is not None:
+            existing_user_id = str(inv["redeemed_by_user_id"])
+            cur_acc = await self.conn.execute(
+                "SELECT * FROM platform_accounts WHERE platform = ? AND user_id = ?",
+                (platform, existing_user_id),
+            )
+            acc_row = await cur_acc.fetchone()
+            if platform == "web" or not acc_row:
+                now = self._now_iso()
+                await self.conn.execute(
+                    "INSERT OR REPLACE INTO platform_accounts (platform, platform_user_id, user_id, created_at) VALUES (?, ?, ?, ?)",
+                    (platform, str(platform_user_id), existing_user_id, now),
+                )
+                await self.conn.commit()
+                user = await self.get_user_by_platform(platform, platform_user_id)
+                return True, "linked", user
             return False, "already_used", None
 
         user_id = str(uuid.uuid4())

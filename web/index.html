@@ -29,11 +29,6 @@
       0% { transform: translateY(0) rotate(0deg); opacity: 0.85; }
       100% { transform: translateY(105vh) rotate(360deg); opacity: 0.15; }
     }
-    .festive-card {
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(6, 78, 59, 0.25) 100%);
-      box-shadow: 0 0 25px rgba(245, 158, 11, 0.12), 0 0 50px rgba(13, 148, 136, 0.1);
-    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 antialiased selection:bg-teal-500/30 relative">
@@ -69,7 +64,7 @@
     <section class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 sm:p-8 space-y-5 shadow-xl">
       <div class="space-y-1">
         <h2 class="i18n-inv-title text-lg font-semibold text-white">🔑 憑邀請碼開始試用（開戶後 30 日免費試用）</h2>
-        <p class="i18n-inv-desc text-sm text-slate-400">如果你經專屬連結進來，邀請碼會自動填好；你可以開啟 Telegram、複製 Discord 指令，或直接在網頁版即時試用。</p>
+        <p class="i18n-inv-desc text-sm text-slate-400">如果你經專屬連結進來，邀請碼會自動填好；點擊下方按鈕即可一鍵開啟 Telegram、加入 Discord 伺服器，或前往網頁版試用。</p>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-3">
@@ -84,18 +79,18 @@
           onclick="launchTelegram()"
           class="rounded-xl bg-teal-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-400 transition cursor-pointer"
         >
-          開啟 Telegram 試用
+          開啟 Telegram
         </button>
         <button
           id="btnCopyDc"
-          onclick="copyDiscordCmd()"
+          onclick="joinDiscord()"
           class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-700 transition cursor-pointer"
         >
-          複製 Discord 指令
+          加入 Discord 伺服器
         </button>
         <button
           id="btnWebTrial"
-          onclick="startWebTrial()"
+          onclick="openWebTrial()"
           class="rounded-xl border border-amber-500/50 bg-amber-500/20 px-4 py-3 text-sm font-semibold text-amber-200 hover:bg-amber-500/30 transition cursor-pointer"
         >
           💬 網頁單次試用
@@ -104,65 +99,21 @@
       <p id="statusMsg" class="text-xs text-amber-300 hidden"></p>
     </section>
 
-    <!-- Web Live Chat Trial Box (Hidden by default until clicked or started) -->
-    <section id="webTrialBox" class="hidden rounded-2xl festive-card p-5 sm:p-7 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <span>🎄</span> <span>網頁版單次傾訴試用 (Live Chat Trial)</span>
-            <span class="rounded bg-amber-500/25 px-2 py-0.5 text-xs text-amber-300 font-medium">單次小結模式</span>
-          </h2>
-          <p class="text-xs text-slate-400 mt-0.5">免裝 App · 傾訴結束後會為你生成一張專屬「情緒小結卡片」，對話不留長期記錄。</p>
-        </div>
-        <button onclick="closeWebTrial()" class="text-xs text-slate-400 hover:text-white px-2 py-1">✕ 收起</button>
-      </div>
-
-      <div id="webChatMessages" class="max-h-80 min-h-48 overflow-y-auto space-y-3 rounded-xl border border-slate-800 bg-slate-950/80 p-4 text-sm">
-        <!-- Live Chat Messages -->
-      </div>
-
-      <div class="flex flex-col sm:flex-row gap-2 pt-1">
-        <div class="flex-1 flex gap-2">
-          <input
-            id="webChatInput"
-            type="text"
-            placeholder="講吓你而家嘅感受...（按 Enter 發送）"
-            onkeydown="if(event.key==='Enter') sendWebChat()"
-            class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
-          />
-          <button
-            id="btnWebSend"
-            onclick="sendWebChat()"
-            class="rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition cursor-pointer"
-          >
-            送出
-          </button>
-        </div>
-        <button
-          id="btnWebEnd"
-          onclick="endWebChat()"
-          class="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/25 transition cursor-pointer"
-        >
-          📝 結束傾訴並出卡片
-        </button>
-      </div>
-    </section>
-
     <!-- Core Features -->
     <section id="featuresGrid" class="grid gap-4 sm:grid-cols-2">
       <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
         <h3 class="font-semibold text-white">🔥 三段式記憶自主權</h3>
         <ul class="text-sm text-slate-300 space-y-1.5">
           <li>• <code class="text-teal-300">/vent</code> 樹洞焚化：不留紀錄，按 <code class="text-teal-300">/burn</code> 即時銷毀</li>
-          <li>• <code class="text-teal-300">/session</code> 單次小結：結束出一張情緒卡片後清空</li>
-          <li>• <code class="text-teal-300">/journal</code> 長期陪伴：用 <code class="text-teal-300">/memory</code> 逐條查看及刪除</li>
+          <li>• <code class="text-teal-300">/session</code> 單次小結：結束出一張情緒卡片後清空原文</li>
+          <li>• <code class="text-teal-300">/journal</code> 長期陪伴：閒置 5 分鐘自動提煉重點，隨時用 <code class="text-teal-300">/memory</code> 逐條查看及刪除</li>
         </ul>
       </div>
 
       <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
         <h3 class="font-semibold text-white">🫶 免打字情緒急救箱</h3>
         <p class="text-sm text-slate-300 leading-relaxed">
-          焦慮或低落到唔想打字？輸入 <code class="text-teal-300">/ground</code> 即彈出按鈕引導
+          焦慮或低落到唔想打字？輸入 <code class="text-teal-300">/ground</code> 即彈出視覺引導
           <strong>4-7-8 呼吸法</strong> 或 <strong>5-4-3-2-1 感官著陸</strong>，完全免費、唔扣試用額度。
         </p>
       </div>
@@ -175,33 +126,33 @@
       </div>
 
       <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
-        <h3 class="font-semibold text-white">🔒 透明隱私承諾</h3>
+        <h3 class="font-semibold text-white">🔒 透明隱私與跨平台合併額度</h3>
         <p class="text-sm text-slate-300 leading-relaxed">
-          資料庫<strong>不會永久保留完整逐字對話</strong>，只存你看得見的重點摘要；Discord 公開頻道亦與私訊記憶完全隔離。
+          資料庫<strong>不會永久保留完整逐字對話</strong>，只存你看得見的重點摘要；每位用戶享有 US$2.70 試用預算（每日 US$0.30 軟上限），無論在 Telegram、Discord 或網頁版皆合併計算。
         </p>
       </div>
     </section>
 
     <!-- Onboarding Guide -->
     <section class="rounded-2xl border border-slate-800 bg-slate-900/40 p-6 space-y-5">
-      <h2 class="i18n-guide-title text-lg font-semibold text-white">📖 詳細開戶與使用指南（Telegram &amp; Discord）</h2>
-      <div class="i18n-guide-list grid gap-5 sm:grid-cols-2 text-sm text-slate-300 leading-relaxed">
+      <h2 class="i18n-guide-title text-lg font-semibold text-white">📖 詳細開戶與使用指南</h2>
+      <div class="i18n-guide-list grid gap-4 sm:grid-cols-2">
         <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-2">
-          <p class="font-semibold text-teal-300">📱 Telegram 開戶與用法（最推薦）</p>
-          <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm">
-            <li>在上方確認邀請碼已填好，點「<strong>打開 Telegram Bot</strong>」會自動帶入 <code class="text-teal-300">/start 邀請碼</code>，按 <strong>Start</strong> 即可。</li>
-            <li>點擊 Bot 回覆的「<strong>✅ 我明白並開始使用</strong>」確認非醫療聲明。</li>
-            <li>（純英文用戶）輸入 <code class="text-teal-300">/lang</code> 點選 <strong>English</strong>，選單、呼吸練習與回覆會全部轉為英文。</li>
-            <li>輸入 <code class="text-teal-300">/app</code> 可打開<strong>視覺化小程序</strong>（含 4-7-8 呼吸動畫與記憶管理）。</li>
+          <p class="font-semibold text-teal-300">📱 Telegram 開戶與用法（推薦）</p>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-300">
+            <li>在上方確認邀請碼已填好，點擊「<strong>開啟 Telegram</strong>」，按 <strong>Start</strong> 即可。</li>
+            <li>點擊 Bot 回覆的「<strong>✅ 我明白並開始使用</strong>」確認聲明。</li>
+            <li>輸入 <code class="text-teal-300">/app</code> 打開<strong>視覺化小程序</strong>（支援本地聊天紀錄、輸入中提示與 4-7-8 呼吸動畫）。</li>
+            <li>傾訴完畢後放低手機 <strong>5 分鐘後自動儲存重點</strong>，或隨時打 <code class="text-teal-300">/end</code> 結算。</li>
           </ol>
         </div>
         <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-2">
           <p class="font-semibold text-indigo-300">💬 Discord 開戶與用法</p>
-          <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm">
-            <li>先點上方「<strong>複製 Discord 指令並前往</strong>」加入共用伺服器（或在同一個伺服器成員名單找到 <strong>MindHarbor</strong>）。</li>
-            <li>右鍵點擊 <strong>MindHarbor</strong> → <strong>傳送訊息（DM）</strong>（建議用私訊，隱私度最高）。</li>
-            <li>在私訊貼上 <code class="text-teal-300">/start 你的邀請碼</code> 送出，點擊「<strong>✅ 我明白並開始使用</strong>」完成開通。</li>
-            <li>想同步兩邊記憶，可在任一邊輸入 <code class="text-teal-300">/link</code> 取得配對碼到另一平台綁定。</li>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-300">
+            <li>點上方「<strong>加入 Discord 伺服器</strong>」會自動複製指令並前往伺服器。</li>
+            <li>在成員名單右鍵點擊 <strong>MindHarbor</strong> → <strong>傳送訊息（DM 私訊）</strong>。</li>
+            <li>在私訊貼上 <code class="text-teal-300">/start 你的邀請碼</code> 並送出。</li>
+            <li>想同步 Telegram 與 Discord 記憶，輸入 <code class="text-teal-300">/link</code> 取得配對碼綁定。</li>
           </ol>
         </div>
       </div>
@@ -215,22 +166,22 @@
           <p class="text-xs font-semibold uppercase tracking-wide text-teal-300">記憶與隱私控制</p>
           <p>• <code class="text-teal-300">/vent</code> — 樹洞焚化模式（不留紀錄）</p>
           <p>• <code class="text-teal-300">/burn</code> — 立即銷毀當前樹洞對話</p>
-          <p>• <code class="text-teal-300">/session</code> — 單次諮商（結束出小結後清空）</p>
-          <p>• <code class="text-teal-300">/end</code> — 結束今次對話並產生小結／摘要</p>
-          <p>• <code class="text-teal-300">/journal</code> — 長期陪伴模式（記住脈絡）</p>
+          <p>• <code class="text-teal-300">/session</code> — 單次小結模式（出卡片後清空）</p>
+          <p>• <code class="text-teal-300">/end</code> — 結束今次對話並產生情緒卡片／摘要</p>
+          <p>• <code class="text-teal-300">/journal</code> — 長期陪伴模式（閒置 5 分鐘自動提煉存檔）</p>
           <p>• <code class="text-teal-300">/memory</code> — 查看並逐條刪除 AI 記住的重點</p>
           <p>• <code class="text-teal-300">/forget</code> — 一鍵清空全部長期記憶</p>
         </div>
         <div class="space-y-1.5">
           <p class="text-xs font-semibold uppercase tracking-wide text-teal-300">互動與個人設定</p>
-          <p>• <code class="text-teal-300">/ground</code> — 情緒急救箱（呼吸／著陸，免費）</p>
-          <p>• <code class="text-teal-300">/style</code> — 切換純傾聽 / 蘇格拉底 / 行動派</p>
+          <p>• <code class="text-teal-300">/ground</code> — 免費情緒急救箱（呼吸／著陸引導）</p>
+          <p>• <code class="text-teal-300">/style</code> — 切換純傾聽 / 蘇格拉底 / 行動派風格</p>
           <p>• <code class="text-teal-300">/lang</code> — 切換語言（廣東話 / English）</p>
-          <p>• <code class="text-teal-300">/checkin 21</code> — 設定每日 Check-in 時間（或 <code class="text-teal-300">off</code>）</p>
-          <p>• <code class="text-teal-300">/link</code> — 產生配對碼同步 Telegram 與 Discord</p>
-          <p>• <code class="text-teal-300">/usage</code> — 查看剩餘試用天數與額度</p>
+          <p>• <code class="text-teal-300">/checkin 21</code> — 設定每日主動關懷時間（或 <code class="text-teal-300">off</code>）</p>
+          <p>• <code class="text-teal-300">/link</code> — 產生配對碼同步 Telegram 與 Discord 記憶</p>
+          <p>• <code class="text-teal-300">/usage</code> — 查看 US$2.70 試用預算與每日用量</p>
           <p>• <code class="text-teal-300">/app</code> — 打開 Telegram 視覺化小程序</p>
-          <p>• <code class="text-teal-300">/feedback 意見</code> — 傳送試用回饋（限已開戶）</p>
+          <p>• <code class="text-teal-300">/feedback 意見</code> — 傳送試用回饋給開發者</p>
         </div>
       </div>
     </section>
@@ -247,9 +198,8 @@
   </main>
 
   <script>
-    // 上線前請填入你的實際資料：
     const CONFIG = {
-      TELEGRAM_BOT_USERNAME: "mindharbor_ss_bot", // 不含 @
+      TELEGRAM_BOT_USERNAME: "mindharbor_ss_bot",
       DISCORD_INVITE_URL: "https://discord.com/oauth2/authorize?client_id=1581314815387762760&permissions=947040369728&integration_type=0&scope=bot%20applications.commands",
     };
 
@@ -260,26 +210,27 @@
 
     const I18N = {
       zh: {
-        badge: "親友封閉試用版（30 天免費試用）· Telegram & Discord",
-        hero: "支援香港廣東話口語及英文。<br />唔止陪你傾訴，仲把「記住定係忘記」嘅控制權完全交返俾你。",
+        badge: "🎁 聖誕暖心特別版 · 給朋友的生日心靈樹洞禮物 ✨",
+        hero: "聖誕快樂！這是一份送給朋友的暖心心靈禮物 🎁<br />支援香港廣東話口語及英文。無論幾夜幾攰，隨時都有一個溫柔不批判你的樹洞陪你傾訴。",
         invTitle: "🔑 憑邀請碼開始試用（開戶後 30 日免費試用）",
-        invDesc: "如果你經專屬連結進來，邀請碼會自動填好；點下面按鈕就能一鍵啟動。",
+        invDesc: "如果你經專屬連結進來，邀請碼會自動填好；點擊下方按鈕即可一鍵開啟 Telegram、加入 Discord 伺服器，或前往網頁版試用。",
         invPlaceholder: "例如：MH-A1B2C3",
-        btnTg: "開啟 Telegram 試用",
-        btnDc: "複製 Discord 指令",
+        btnTg: "開啟 Telegram",
+        btnDc: "加入 Discord 伺服器",
+        btnWeb: "💬 網頁單次試用",
         featuresHtml: `
           <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
             <h3 class="font-semibold text-white">🔥 三段式記憶自主權</h3>
             <ul class="text-sm text-slate-300 space-y-1.5">
               <li>• <code class="text-teal-300">/vent</code> 樹洞焚化：不留紀錄，按 <code class="text-teal-300">/burn</code> 即時銷毀</li>
-              <li>• <code class="text-teal-300">/session</code> 單次小結：結束出一張情緒卡片後清空</li>
-              <li>• <code class="text-teal-300">/journal</code> 長期陪伴：用 <code class="text-teal-300">/memory</code> 逐條查看及刪除</li>
+              <li>• <code class="text-teal-300">/session</code> 單次小結：結束出一張情緒卡片後清空原文</li>
+              <li>• <code class="text-teal-300">/journal</code> 長期陪伴：閒置 5 分鐘自動提煉重點，隨時用 <code class="text-teal-300">/memory</code> 逐條查看及刪除</li>
             </ul>
           </div>
           <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
             <h3 class="font-semibold text-white">🫶 免打字情緒急救箱</h3>
             <p class="text-sm text-slate-300 leading-relaxed">
-              焦慮或低落到唔想打字？輸入 <code class="text-teal-300">/ground</code> 即彈出按鈕引導
+              焦慮或低落到唔想打字？輸入 <code class="text-teal-300">/ground</code> 即彈出視覺引導
               <strong>4-7-8 呼吸法</strong> 或 <strong>5-4-3-2-1 感官著陸</strong>，完全免費、唔扣試用額度。
             </p>
           </div>
@@ -290,9 +241,9 @@
             </p>
           </div>
           <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
-            <h3 class="font-semibold text-white">🔒 透明隱私承諾</h3>
+            <h3 class="font-semibold text-white">🔒 透明隱私與跨平台合併額度</h3>
             <p class="text-sm text-slate-300 leading-relaxed">
-              資料庫<strong>不會永久保留完整逐字對話</strong>，只存你看得見的重點摘要；Discord 公開頻道亦與私訊記憶完全隔離。
+              資料庫<strong>不會永久保留完整逐字對話</strong>，只存你看得見的重點摘要；每位用戶享有 US$2.70 試用預算（每日 US$0.30 軟上限），無論在 Telegram、Discord 或網頁版皆合併計算。
             </p>
           </div>
         `,
@@ -304,26 +255,24 @@
             香港撒瑪利亞防止自殺會 <strong class="text-white">2389 2222</strong> ｜ 生命熱線 <strong class="text-white">2382 0000</strong> ｜ 緊急求助 <strong class="text-white">999</strong>。
           </p>
         `,
-        feedbackPrompt: "試用完有任何感受（語氣自不自然、邊個功能最有用）？歡迎留低意見：",
-        feedbackBtn: "💬 填寫試用回饋表單",
-        guideTitle: "📖 詳細開戶與使用指南（Telegram & Discord）",
+        guideTitle: "📖 詳細開戶與使用指南",
         guideList: `
           <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-2">
-            <p class="font-semibold text-teal-300">📱 Telegram 開戶與用法（最推薦）</p>
-            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm">
-              <li>在上方確認邀請碼已填好，點「<strong>打開 Telegram Bot</strong>」會自動帶入 <code class="text-teal-300">/start 邀請碼</code>，按 <strong>Start</strong> 即可。</li>
-              <li>點擊 Bot 回覆的「<strong>✅ 我明白並開始使用</strong>」確認非醫療聲明。</li>
-              <li>（純英文用戶）輸入 <code class="text-teal-300">/lang</code> 點選 <strong>English</strong>，選單、呼吸練習與回覆會全部轉為英文。</li>
-              <li>輸入 <code class="text-teal-300">/app</code> 可打開<strong>視覺化小程序</strong>（含 4-7-8 呼吸動畫與記憶管理）。</li>
+            <p class="font-semibold text-teal-300">📱 Telegram 開戶與用法（推薦）</p>
+            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-300">
+              <li>在上方確認邀請碼已填好，點擊「<strong>開啟 Telegram</strong>」，按 <strong>Start</strong> 即可。</li>
+              <li>點擊 Bot 回覆的「<strong>✅ 我明白並開始使用</strong>」確認聲明。</li>
+              <li>輸入 <code class="text-teal-300">/app</code> 打開<strong>視覺化小程序</strong>（支援本地聊天紀錄、輸入中提示與 4-7-8 呼吸動畫）。</li>
+              <li>傾訴完畢後放低手機 <strong>5 分鐘後自動儲存重點</strong>，或隨時打 <code class="text-teal-300">/end</code> 結算。</li>
             </ol>
           </div>
           <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-2">
             <p class="font-semibold text-indigo-300">💬 Discord 開戶與用法</p>
-            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm">
-              <li>先點上方「<strong>複製 Discord 指令並前往</strong>」加入共用伺服器（或在同一個伺服器成員名單找到 <strong>MindHarbor</strong>）。</li>
-              <li>右鍵點擊 <strong>MindHarbor</strong> → <strong>傳送訊息（DM）</strong>（建議用私訊，隱私度最高）。</li>
-              <li>在私訊貼上 <code class="text-teal-300">/start 你的邀請碼</code> 送出，點擊「<strong>✅ 我明白並開始使用</strong>」完成開通。</li>
-              <li>想同步兩邊記憶，可在任一邊輸入 <code class="text-teal-300">/link</code> 取得配對碼到另一平台綁定。</li>
+            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-300">
+              <li>點上方「<strong>加入 Discord 伺服器</strong>」會自動複製指令並前往伺服器。</li>
+              <li>在成員名單右鍵點擊 <strong>MindHarbor</strong> → <strong>傳送訊息（DM 私訊）</strong>。</li>
+              <li>在私訊貼上 <code class="text-teal-300">/start 你的邀請碼</code> 並送出。</li>
+              <li>想同步 Telegram 與 Discord 記憶，輸入 <code class="text-teal-300">/link</code> 取得配對碼綁定。</li>
             </ol>
           </div>
         `,
@@ -333,59 +282,60 @@
             <p class="text-xs font-semibold uppercase tracking-wide text-teal-300">記憶與隱私控制</p>
             <p>• <code class="text-teal-300">/vent</code> — 樹洞焚化模式（不留紀錄）</p>
             <p>• <code class="text-teal-300">/burn</code> — 立即銷毀當前樹洞對話</p>
-            <p>• <code class="text-teal-300">/session</code> — 單次諮商（結束出小結後清空）</p>
-            <p>• <code class="text-teal-300">/end</code> — 結束今次對話並產生小結／摘要</p>
-            <p>• <code class="text-teal-300">/journal</code> — 長期陪伴模式（記住脈絡）</p>
+            <p>• <code class="text-teal-300">/session</code> — 單次小結模式（出卡片後清空）</p>
+            <p>• <code class="text-teal-300">/end</code> — 結束今次對話並產生情緒卡片／摘要</p>
+            <p>• <code class="text-teal-300">/journal</code> — 長期陪伴模式（閒置 5 分鐘自動提煉存檔）</p>
             <p>• <code class="text-teal-300">/memory</code> — 查看並逐條刪除 AI 記住的重點</p>
             <p>• <code class="text-teal-300">/forget</code> — 一鍵清空全部長期記憶</p>
           </div>
           <div class="space-y-1.5">
             <p class="text-xs font-semibold uppercase tracking-wide text-teal-300">互動與個人設定</p>
-            <p>• <code class="text-teal-300">/ground</code> — 情緒急救箱（呼吸／著陸，免費）</p>
-            <p>• <code class="text-teal-300">/style</code> — 切換純傾聽 / 蘇格拉底 / 行動派</p>
+            <p>• <code class="text-teal-300">/ground</code> — 免費情緒急救箱（呼吸／著陸引導）</p>
+            <p>• <code class="text-teal-300">/style</code> — 切換純傾聽 / 蘇格拉底 / 行動派風格</p>
             <p>• <code class="text-teal-300">/lang</code> — 切換語言（廣東話 / English）</p>
-            <p>• <code class="text-teal-300">/checkin 21</code> — 設定每日 Check-in 時間（或 <code class="text-teal-300">off</code>）</p>
-            <p>• <code class="text-teal-300">/link</code> — 產生配對碼同步 Telegram 與 Discord</p>
-            <p>• <code class="text-teal-300">/usage</code> — 查看剩餘試用天數與額度</p>
+            <p>• <code class="text-teal-300">/checkin 21</code> — 設定每日主動關懷時間（或 <code class="text-teal-300">off</code>）</p>
+            <p>• <code class="text-teal-300">/link</code> — 產生配對碼同步 Telegram 與 Discord 記憶</p>
+            <p>• <code class="text-teal-300">/usage</code> — 查看 US$2.70 試用預算與每日用量</p>
             <p>• <code class="text-teal-300">/app</code> — 打開 Telegram 視覺化小程序</p>
-            <p>• <code class="text-teal-300">/feedback 意見</code> — 傳送試用回饋（限已開戶）</p>
+            <p>• <code class="text-teal-300">/feedback 意見</code> — 傳送試用回饋給開發者</p>
           </div>
         `,
       },
       en: {
-        badge: "Closed Beta (30-Day Free Trial) · Telegram & Discord",
-        hero: "Supports English & HK Cantonese.<br />An AI emotional companion that gives you full control over what it remembers — or forgets.",
-        invTitle: "🔑 Start Your 30-Day Free Trial",
-        invDesc: "If you opened an invite link, your code is pre-filled above. Tap a button below to launch.",
+        badge: "🎁 Christmas Warm Edition · Birthday Companion Gift ✨",
+        hero: "Merry Christmas & Happy Birthday! A warm emotional gift for friends 🎁<br />Supports English and HK Cantonese. An empathetic AI companion that gives you full control over memory and privacy.",
+        invTitle: "🔑 Start 30-Day Free Trial with Invite Code",
+        invDesc: "If you opened a personal invite link, your code is pre-filled. Tap below to open Telegram, join Discord, or try the web single session.",
         invPlaceholder: "e.g. MH-A1B2C3",
-        btnTg: "Open Telegram Bot",
-        btnDc: "Copy Discord Command",
+        btnTg: "Open Telegram",
+        btnDc: "Join Discord Server",
+        btnWeb: "💬 Web Trial (Single Session)",
         featuresHtml: `
           <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
             <h3 class="font-semibold text-white">🔥 3-Tier Memory Control</h3>
             <ul class="text-sm text-slate-300 space-y-1.5">
               <li>• <code class="text-teal-300">/vent</code> Vent Mode: no long-term memory; <code class="text-teal-300">/burn</code> wipes immediately</li>
-              <li>• <code class="text-teal-300">/session</code> Single Session: summary card on end, then cleared</li>
-              <li>• <code class="text-teal-300">/journal</code> Long-Term: view or delete any item via <code class="text-teal-300">/memory</code></li>
+              <li>• <code class="text-teal-300">/session</code> Single Session: summary card generated on end, then cleared</li>
+              <li>• <code class="text-teal-300">/journal</code> Long-Term: auto-saves insights after 5 min idle; inspect or delete via <code class="text-teal-300">/memory</code></li>
             </ul>
           </div>
           <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
             <h3 class="font-semibold text-white">🫶 Zero-Typing Grounding Kit</h3>
             <p class="text-sm text-slate-300 leading-relaxed">
-              Too overwhelmed to type? Run <code class="text-teal-300">/ground</code> for interactive
-              <strong>4-7-8 Breathing</strong> or <strong>5-4-3-2-1 Sensory Grounding</strong> — always free, zero quota used.
+              Too overwhelmed to type? Run <code class="text-teal-300">/ground</code> for interactive visual
+              <strong>4-7-8 Breathing</strong> or <strong>5-4-3-2-1 Sensory Grounding</strong> — always free, zero quota deducted.
             </p>
           </div>
           <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
-            <h3 class="font-semibold text-white">🎭 Non-Judgmental Styles</h3>
+            <h3 class="font-semibold text-white">🎭 Empathetic Adaptive Styles</h3>
             <p class="text-sm text-slate-300 leading-relaxed">
-              Switch anytime with <code class="text-teal-300">/style</code>: Pure Listener, Gentle Socratic Questioning, or Practical Action Steps.
+              Switch anytime with <code class="text-teal-300">/style</code>: Pure Listener (non-judgmental), Gentle Socratic Questioning, or Practical Action Steps.
             </p>
           </div>
           <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
-            <h3 class="font-semibold text-white">🔒 Transparent Privacy</h3>
+            <h3 class="font-semibold text-white">🔒 Transparent Privacy &amp; Shared Quota</h3>
             <p class="text-sm text-slate-300 leading-relaxed">
-              We <strong>never store full verbatim chat logs</strong> permanently — only concise summaries you can inspect &amp; delete. Public Discord channels stay isolated from DMs.
+              We <strong>never store full verbatim transcripts</strong> permanently — only concise insights you can review. Each user receives a US$2.70 trial budget (US$0.30 daily soft limit) pooled across Telegram, Discord, and Web.
             </p>
           </div>
         `,
@@ -397,26 +347,24 @@
             The Samaritans HK (24h English/Multilingual) <strong class="text-white">2896 0000</strong> ｜ Samaritan Befrienders <strong class="text-white">2389 2222</strong> ｜ Emergency <strong class="text-white">999</strong>.
           </p>
         `,
-        feedbackPrompt: "Tried MindHarbor? Share your thoughts (tone, usefulness, or bugs) anytime:",
-        feedbackBtn: "💬 Open Feedback Form",
-        guideTitle: "📖 Detailed Onboarding Guide (Telegram & Discord)",
+        guideTitle: "📖 Setup &amp; Onboarding Guide",
         guideList: `
           <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-2">
-            <p class="font-semibold text-teal-300">📱 Telegram Setup &amp; Usage (Recommended)</p>
-            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm">
-              <li>Make sure your invite code is filled above, then tap <strong>Open Telegram Bot</strong> and press <strong>Start</strong>.</li>
+            <p class="font-semibold text-teal-300">📱 Telegram Setup (Recommended)</p>
+            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-300">
+              <li>Confirm your invite code is filled above, tap <strong>Open Telegram</strong>, and press <strong>Start</strong>.</li>
               <li>Tap Confirm on the non-medical disclaimer to activate your account.</li>
-              <li>Type <code class="text-teal-300">/lang</code> and pick <strong>English</strong> (or <code class="text-teal-300">/lang en</code>) to switch all menus, grounding tools, and replies to English.</li>
-              <li>Type <code class="text-teal-300">/app</code> anytime to launch the visual Mini App (4-7-8 breathing circle &amp; memory vault).</li>
+              <li>Type <code class="text-teal-300">/app</code> anytime to launch the visual Mini App (with local history, typing indicators, and breathing exercises).</li>
+              <li>Chats automatically summarize to memory after <strong>5 minutes of inactivity</strong>, or manually with <code class="text-teal-300">/end</code>.</li>
             </ol>
           </div>
           <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-2">
-            <p class="font-semibold text-indigo-300">💬 Discord Setup &amp; Usage</p>
-            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm">
-              <li>Tap <strong>Copy Discord Command &amp; Open</strong> above so you share a server with <strong>MindHarbor</strong>.</li>
-              <li>Right-click <strong>MindHarbor</strong> in the member list → <strong>Message (DM)</strong> for private conversations.</li>
-              <li>Paste <code class="text-teal-300">/start YOUR_CODE</code> in DM and tap Confirm on the disclaimer.</li>
-              <li>Want to sync Telegram &amp; Discord? Type <code class="text-teal-300">/link</code> on one platform and paste the code on the other.</li>
+            <p class="font-semibold text-indigo-300">💬 Discord Setup</p>
+            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-300">
+              <li>Tap <strong>Join Discord Server</strong> above (copies startup command automatically).</li>
+              <li>Right-click <strong>MindHarbor</strong> in the member list → <strong>Message (DM)</strong>.</li>
+              <li>Paste <code class="text-teal-300">/start YOUR_CODE</code> in private DM and confirm.</li>
+              <li>To sync memories between Telegram &amp; Discord, use <code class="text-teal-300">/link</code>.</li>
             </ol>
           </div>
         `,
@@ -424,12 +372,12 @@
         cmdGrid: `
           <div class="space-y-1.5">
             <p class="text-xs font-semibold uppercase tracking-wide text-teal-300">Memory &amp; Privacy</p>
-            <p>• <code class="text-teal-300">/vent</code> — Vent Mode (no long-term memory)</p>
-            <p>• <code class="text-teal-300">/burn</code> — Incinerate current chat immediately</p>
-            <p>• <code class="text-teal-300">/session</code> — Single session (summary card on end, then wiped)</p>
-            <p>• <code class="text-teal-300">/end</code> — End session &amp; generate summary</p>
-            <p>• <code class="text-teal-300">/journal</code> — Journal Mode (saves concise summaries)</p>
-            <p>• <code class="text-teal-300">/memory</code> — View &amp; delete individual memories</p>
+            <p>• <code class="text-teal-300">/vent</code> — Vent Mode (zero long-term memory)</p>
+            <p>• <code class="text-teal-300">/burn</code> — Incinerate current conversation immediately</p>
+            <p>• <code class="text-teal-300">/session</code> — Single session (summary card on end)</p>
+            <p>• <code class="text-teal-300">/end</code> — End session &amp; generate summary card</p>
+            <p>• <code class="text-teal-300">/journal</code> — Journal Mode (auto-saves insights after 5 min idle)</p>
+            <p>• <code class="text-teal-300">/memory</code> — View &amp; delete individual memory points</p>
             <p>• <code class="text-teal-300">/forget</code> — Wipe all saved memories</p>
           </div>
           <div class="space-y-1.5">
@@ -439,9 +387,9 @@
             <p>• <code class="text-teal-300">/lang</code> — Switch English / Cantonese</p>
             <p>• <code class="text-teal-300">/checkin 21</code> — Daily check-in hour (or <code class="text-teal-300">off</code>)</p>
             <p>• <code class="text-teal-300">/link</code> — Sync memory between Telegram &amp; Discord</p>
-            <p>• <code class="text-teal-300">/usage</code> — Check remaining days &amp; quota</p>
-            <p>• <code class="text-teal-300">/app</code> — Open Telegram Mini App</p>
-            <p>• <code class="text-teal-300">/feedback msg</code> — Send beta feedback (registered users)</p>
+            <p>• <code class="text-teal-300">/usage</code> — Check US$2.70 quota &amp; daily spending</p>
+            <p>• <code class="text-teal-300">/app</code> — Open Telegram visual Mini App</p>
+            <p>• <code class="text-teal-300">/feedback msg</code> — Send feedback to developers</p>
           </div>
         `,
       },
@@ -449,13 +397,14 @@
 
     function setPageLang(lang) {
       const t = I18N[lang];
-      document.querySelector(".i18n-badge").textContent = t.badge;
+      document.querySelector(".i18n-badge").innerHTML = t.badge;
       document.querySelector(".i18n-hero").innerHTML = t.hero;
       document.querySelector(".i18n-inv-title").textContent = t.invTitle;
       document.querySelector(".i18n-inv-desc").textContent = t.invDesc;
       document.getElementById("inviteInput").placeholder = t.invPlaceholder;
       document.getElementById("btnLaunchTg").textContent = t.btnTg;
       document.getElementById("btnCopyDc").textContent = t.btnDc;
+      document.getElementById("btnWebTrial").textContent = t.btnWeb;
       document.getElementById("featuresGrid").innerHTML = t.featuresHtml;
       document.getElementById("disclaimerBox").innerHTML = t.disclaimerHtml;
       document.querySelector(".i18n-guide-title").textContent = t.guideTitle;
@@ -488,25 +437,27 @@
       }
       const url = `https://t.me/${CONFIG.TELEGRAM_BOT_USERNAME}?start=${encodeURIComponent(code)}`;
       window.open(url, "_blank", "noopener,noreferrer");
-      showStatus(`已開啟 Telegram 啟動連結（邀請碼：${code}）。`);
+      showStatus(`已開啟 Telegram（邀請碼：${code}）。`);
     }
 
-    async function copyDiscordCmd() {
+    async function joinDiscord() {
       const code = getCleanCode();
-      if (!code) {
-        showStatus("請先輸入邀請碼（例如 MH-XXXXXX）。");
-        return;
-      }
-      const cmd = `/start ${code}`;
+      const cmd = code ? `/start ${code}` : "/start 你的邀請碼";
       try {
         await navigator.clipboard.writeText(cmd);
-        showStatus(`已複製「${cmd}」！請私訊 Discord Bot 貼上即可啟用。`);
+        showStatus(`已複製「${cmd}」並為你開啟 Discord！請在私訊 MindHarbor 貼上指令即可。`);
       } catch {
-        showStatus(`請複製這行指令私訊 Discord Bot：${cmd}`);
+        showStatus(`請複製「${cmd}」並前往 Discord 私訊 MindHarbor。`);
       }
       if (CONFIG.DISCORD_INVITE_URL && CONFIG.DISCORD_INVITE_URL !== "https://discord.com/app") {
         window.open(CONFIG.DISCORD_INVITE_URL, "_blank", "noopener,noreferrer");
       }
+    }
+
+    function openWebTrial() {
+      const code = getCleanCode();
+      const url = code ? `/trial.html?code=${encodeURIComponent(code)}` : "/trial.html";
+      window.location.href = url;
     }
 
     // --- Christmas Snowflakes Generation ---
@@ -528,147 +479,6 @@
       }
     }
     initSnow();
-
-    // --- Web Live Chat Trial (Single Session Mode) ---
-    let webSessionId = localStorage.getItem("mh_web_trial_sid");
-    if (!webSessionId) {
-      webSessionId = "web_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-      localStorage.setItem("mh_web_trial_sid", webSessionId);
-    }
-
-    let webTrialActive = false;
-
-    function openWebTrialBox() {
-      const box = document.getElementById("webTrialBox");
-      box.classList.remove("hidden");
-      box.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-
-    function closeWebTrial() {
-      document.getElementById("webTrialBox").classList.add("hidden");
-    }
-
-    async function startWebTrial() {
-      const code = getCleanCode();
-      if (!code) {
-        showStatus("請先在上方輸入邀請碼（例如 MH-XXXXXX）以解鎖網頁版試用。");
-        document.getElementById("inviteInput").focus();
-        return;
-      }
-      openWebTrialBox();
-      const msgBox = document.getElementById("webChatMessages");
-      if (!webTrialActive) {
-        msgBox.innerHTML = '<div class="text-xs text-amber-300 py-2">🎄 正在驗證邀請碼並連線 MindHarbor...</div>';
-        try {
-          const res = await fetch("/api/web/start", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ invite_code: code, session_id: webSessionId, lang: "zh" })
-          });
-          const data = await res.json();
-          if (!res.ok) {
-            msgBox.innerHTML = `<div class="text-xs text-rose-400 py-2">❌ ${data.detail || "驗證失敗，請檢查邀請碼"}</div>`;
-            return;
-          }
-          webTrialActive = true;
-          msgBox.innerHTML = "";
-          appendWebBubble("assistant", data.greeting);
-        } catch (e) {
-          msgBox.innerHTML = '<div class="text-xs text-rose-400 py-2">❌ 無法連線伺服器，請稍後再試。</div>';
-        }
-      }
-    }
-
-    function appendWebBubble(role, text) {
-      const box = document.getElementById("webChatMessages");
-      const div = document.createElement("div");
-      if (role === "user") {
-        div.className = "ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-teal-600 px-3.5 py-2.5 text-white leading-relaxed";
-      } else {
-        div.className = "max-w-[88%] rounded-2xl rounded-tl-sm bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-slate-200 leading-relaxed";
-      }
-      div.textContent = text;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function sendWebChat() {
-      const inp = document.getElementById("webChatInput");
-      const val = inp.value.trim();
-      if (!val) return;
-      if (!webTrialActive) {
-        await startWebTrial();
-        if (!webTrialActive) return;
-      }
-
-      appendWebBubble("user", val);
-      inp.value = "";
-
-      const box = document.getElementById("webChatMessages");
-      const typingDiv = document.createElement("div");
-      typingDiv.id = "webTypingIndicator";
-      typingDiv.className = "max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900/80 border border-slate-800 px-3 py-1.5 text-xs text-amber-300 italic flex items-center gap-1.5";
-      typingDiv.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> MindHarbor 思考緊...';
-      box.appendChild(typingDiv);
-      box.scrollTop = box.scrollHeight;
-
-      const btn = document.getElementById("btnWebSend");
-      if (btn) btn.disabled = true;
-
-      try {
-        const res = await fetch("/api/web/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session_id: webSessionId, text: val })
-        });
-        typingDiv.remove();
-        const data = await res.json();
-        if (!res.ok) {
-          appendWebBubble("assistant", `⚠️ ${data.detail || "發送失敗"}`);
-        } else {
-          appendWebBubble("assistant", data.text);
-        }
-      } catch (e) {
-        typingDiv.remove();
-        appendWebBubble("assistant", "⚠️ 連線異常，請稍後重試。");
-      } finally {
-        if (btn) btn.disabled = false;
-        document.getElementById("webChatInput").focus();
-      }
-    }
-
-    async function endWebChat() {
-      if (!webTrialActive) return;
-      const box = document.getElementById("webChatMessages");
-      const loading = document.createElement("div");
-      loading.className = "text-center text-xs text-amber-300 py-3 animate-pulse";
-      loading.textContent = "🎄 正在為你總結今次傾訴，產生專屬情緒小結卡片...";
-      box.appendChild(loading);
-      box.scrollTop = box.scrollHeight;
-
-      try {
-        const res = await fetch("/api/web/end", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session_id: webSessionId })
-        });
-        loading.remove();
-        const data = await res.json();
-        if (res.ok) {
-          const card = document.createElement("div");
-          card.className = "rounded-xl border border-amber-500/50 bg-amber-950/30 p-4 text-slate-100 space-y-2 leading-relaxed";
-          card.innerHTML = `<div class="text-xs font-bold text-amber-300 uppercase tracking-wide">🎁 聖誕專屬情緒小結卡片</div><div class="whitespace-pre-line text-sm">${data.text}</div><div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">✨ 本次單次傾訴已完成，對話原文已安全清除。祝你聖誕快樂、每天平靜安好！</div>`;
-          box.appendChild(card);
-          box.scrollTop = box.scrollHeight;
-          webTrialActive = false;
-        } else {
-          appendWebBubble("assistant", `⚠️ ${data.detail || "結束失敗"}`);
-        }
-      } catch (e) {
-        loading.remove();
-        appendWebBubble("assistant", "⚠️ 連線異常。");
-      }
-    }
   </script>
 </body>
 </html>
