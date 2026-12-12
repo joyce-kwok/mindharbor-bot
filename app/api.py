@@ -205,22 +205,27 @@ def create_api(settings: Settings, core: MindHarborCore) -> FastAPI:
         sid = payload.session_id.strip()
         if not sid:
             raise HTTPException(status_code=400, detail="Missing session_id")
-        user = await core.db.get_user_by_platform("web", sid)
-        if user is None:
-            if not code:
-                raise HTTPException(status_code=400, detail="請先輸入邀請碼。")
-            ok, reason, user = await core.db.redeem_invite("web", sid, code, max_trial_users=settings.max_trial_users)
-            if not ok or user is None:
-                if reason == "trial_full":
-                    raise HTTPException(status_code=400, detail=f"試用名額（{settings.max_trial_users}人）已滿。")
-                elif reason == "invalid_code":
-                    raise HTTPException(status_code=400, detail="呢組邀請碼無效。")
-                else:
-                    raise HTTPException(status_code=400, detail="呢組邀請碼已被使用過。")
-            await core.db.accept_consent(user.id)
-            await core.db.set_memory_mode(user.id, "session")
-            if payload.lang in ("en", "zh"):
-                await core.db.set_lang(user.id, payload.lang)
+        if not code:
+            raise HTTPException(status_code=400, detail="請先輸入邀請碼。")
+
+        cur = await core.db.conn.execute("SELECT * FROM invite_codes WHERE code = ?", (code,))
+        inv = await cur.fetchone()
+        if not inv:
+            raise HTTPException(status_code=400, detail="呢組邀請碼無效。")
+
+        ok, reason, user = await core.db.redeem_invite("web", sid, code, max_trial_users=settings.max_trial_users)
+        if not ok or user is None:
+            if reason == "trial_full":
+                raise HTTPException(status_code=400, detail=f"試用名額（{settings.max_trial_users}人）已滿。")
+            elif reason == "invalid_code":
+                raise HTTPException(status_code=400, detail="呢組邀請碼無效。")
+            else:
+                raise HTTPException(status_code=400, detail="呢組邀請碼已被使用過。")
+
+        await core.db.accept_consent(user.id)
+        await core.db.set_memory_mode(user.id, "session")
+        if payload.lang in ("en", "zh"):
+            await core.db.set_lang(user.id, payload.lang)
         greeting = (
             "Hello! I am here listening. Feel free to share whatever is on your mind. (Web trial is in Single Session mode — ending will produce an emotional summary card for you.)"
             if (user.lang == "en" or payload.lang == "en")

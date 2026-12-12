@@ -136,6 +136,11 @@ class Database:
         await self.conn.commit()
         return codes
 
+    async def get_user_by_id(self, user_id: str) -> UserRecord | None:
+        cur = await self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+        row = await cur.fetchone()
+        return self._row_to_user(row) if row else None
+
     async def get_user_by_platform(self, platform: str, platform_user_id: str) -> UserRecord | None:
         cur = await self.conn.execute(
             """
@@ -188,9 +193,24 @@ class Database:
     async def redeem_invite(
         self, platform: str, platform_user_id: str, code: str, max_trial_users: int = 20
     ) -> tuple[bool, str, UserRecord | None]:
+        clean_code = code.strip().upper()
+        if not clean_code:
+            return False, "invalid_code", None
+
+        cur = await self.conn.execute("SELECT * FROM invite_codes WHERE code = ?", (clean_code,))
+        inv = await cur.fetchone()
+        if not inv:
+            return False, "invalid_code", None
+
         existing = await self.get_user_by_platform(platform, platform_user_id)
         if existing is not None:
-            return True, "already_registered", existing
+            if inv["redeemed_by_user_id"] == existing.id:
+                return True, "already_registered", existing
+            # If already registered under another account/code, re-verify or relink
+            if inv["redeemed_by_user_id"] is not None:
+                linked_user = await self.get_user_by_id(inv["redeemed_by_user_id"])
+                if linked_user:
+                    return True, "linked", linked_user
 
         cur_cnt = await self.conn.execute(
             "SELECT COUNT(*) AS cnt FROM invite_codes WHERE redeemed_by_user_id IS NOT NULL"
@@ -199,11 +219,6 @@ class Database:
         if cnt_row and int(cnt_row["cnt"]) >= max_trial_users:
             return False, "trial_full", None
 
-        clean_code = code.strip().upper()
-        cur = await self.conn.execute("SELECT * FROM invite_codes WHERE code = ?", (clean_code,))
-        inv = await cur.fetchone()
-        if not inv:
-            return False, "invalid_code", None
         if inv["redeemed_by_user_id"] is not None:
             existing_user_id = str(inv["redeemed_by_user_id"])
             cur_acc = await self.conn.execute(

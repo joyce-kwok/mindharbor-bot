@@ -406,8 +406,6 @@
         return;
       }
 
-      localStorage.setItem(INVITE_STORAGE_KEY, code);
-
       try {
         const res = await fetch(`${API_BASE}/api/web/start`, {
           method: "POST",
@@ -416,12 +414,14 @@
         });
         const data = await res.json();
         if (!res.ok) {
+          localStorage.removeItem(INVITE_STORAGE_KEY);
           loadingEl.classList.add("hidden");
           errEl.classList.remove("hidden");
           errDescEl.textContent = `❌ ${data.detail || t.invalidCodeErr}`;
           return;
         }
 
+        localStorage.setItem(INVITE_STORAGE_KEY, code);
         isTrialActive = true;
         document.getElementById("lockCard").classList.add("hidden");
         document.getElementById("chatCard").classList.remove("hidden");
