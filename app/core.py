@@ -24,7 +24,7 @@ from app.safety import is_crisis_message
 @dataclass
 class CoreResponse:
     text: str
-    action: str | None = None  # "consent" | "mode_menu" | "style_menu" | "lang_menu" | "ground_menu" | "memory_menu"
+    action: str | None = None  # "consent" | "ready" | "mode_menu" | "style_menu" | "lang_menu" | "ground_menu" | "memory_menu"
     memories: list[MemoryItem] | None = None
     lang: str = "zh"
     payload: dict | None = None
@@ -79,6 +79,7 @@ class MindHarborCore:
                     f"• Style: {STYLE_LABELS_EN[user.style]}\n\n"
                     "Commands: `/mode` memory mode | `/style` tone | `/lang` language | `/ground` breathing | `/memory` vault | `/usage` quota"
                 ),
+                action="ready",
                 lang="en",
             )
         return CoreResponse(
@@ -87,7 +88,8 @@ class MindHarborCore:
                 f"• 目前記憶模式：{MODE_LABELS[user.memory_mode]}\n"
                 f"• 目前對話風格：{STYLE_LABELS[user.style]}\n\n"
                 "常用指令：`/mode` 切換記憶模式｜`/style` 切換風格｜`/lang` 切換語言｜`/ground` 情緒急救箱｜`/memory` 查看記憶｜`/usage` 查額度"
-            )
+            ),
+            action="ready",
         )
 
     async def handle_accept_consent(self, platform: str, platform_user_id: str) -> CoreResponse:
@@ -104,6 +106,7 @@ class MindHarborCore:
                     "• `/lang` — switch English / 廣東話\n"
                     "• `/ground` — 4-7-8 breathing & 5-4-3-2-1 grounding (free)"
                 ),
+                action="ready",
                 lang="en",
             )
         return CoreResponse(
@@ -113,7 +116,8 @@ class MindHarborCore:
                 "• `/style` — 切換 AI 傾聽／提問／行動風格\n"
                 "• `/lang` — 切換語言（廣東話 / English）\n"
                 "• `/ground` — 打開「情緒急救箱」（4-7-8 呼吸／5-4-3-2-1 著陸，免打字）"
-            )
+            ),
+            action="ready",
         )
 
     async def handle_set_lang(self, platform: str, platform_user_id: str, lang: str) -> CoreResponse:

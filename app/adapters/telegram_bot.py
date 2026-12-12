@@ -14,9 +14,36 @@ from app.core import CoreResponse, MindHarborCore
 from app.grounding import get_grounding_step
 
 
-def _build_markup(resp: CoreResponse) -> InlineKeyboardMarkup | None:
+def _open_app_markup(miniapp_url: str, lang: str = "zh") -> InlineKeyboardMarkup | None:
+    if not miniapp_url:
+        return None
+    label = "📱 Open MindHarbor App" if lang == "en" else "📱 打開 MindHarbor App"
+    return InlineKeyboardMarkup([[InlineKeyboardButton(label, web_app=WebAppInfo(url=miniapp_url))]])
+
+
+def _format_telegram_text(resp: CoreResponse, miniapp_url: str = "") -> str:
+    if resp.action != "ready":
+        return resp.text
+    if resp.lang == "en":
+        hint = (
+            "📱 Tap the button below or send `/app` anytime to open the MindHarbor App."
+            if miniapp_url
+            else "📱 Send `/app` anytime to open the MindHarbor App."
+        )
+    else:
+        hint = (
+            "📱 點下方按鈕，或者隨時輸入 `/app` 就可以打開 MindHarbor App。"
+            if miniapp_url
+            else "📱 隨時輸入 `/app` 就可以打開 MindHarbor App。"
+        )
+    return f"{resp.text}\n\n{hint}"
+
+
+def _build_markup(resp: CoreResponse, miniapp_url: str = "") -> InlineKeyboardMarkup | None:
     if resp.action == "consent":
         return InlineKeyboardMarkup([[InlineKeyboardButton("✅ 我明白並開始使用", callback_data="consent:accept")]])
+    if resp.action == "ready":
+        return _open_app_markup(miniapp_url, resp.lang)
     if resp.action == "mode_menu":
         return InlineKeyboardMarkup([
             [InlineKeyboardButton("🔥 /vent 樹洞焚化（不留記憶）", callback_data="mode:vent")],
@@ -67,7 +94,11 @@ def build_telegram_app(token: str, core: MindHarborCore, miniapp_url: str = "") 
 
     async def send_core(update: Update, resp: CoreResponse) -> None:
         if update.effective_message:
-            await update.effective_message.reply_text(resp.text, reply_markup=_build_markup(resp), parse_mode="Markdown")
+            await update.effective_message.reply_text(
+                _format_telegram_text(resp, miniapp_url),
+                reply_markup=_build_markup(resp, miniapp_url),
+                parse_mode="Markdown",
+            )
 
     async def cmd_app(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
         if not update.effective_message:
@@ -75,7 +106,7 @@ def build_telegram_app(token: str, core: MindHarborCore, miniapp_url: str = "") 
         if not miniapp_url:
             await update.effective_message.reply_text("尚未設定 `MINIAPP_URL`，請先喺 `.env` 填入 Vercel HTTPS 網址。")
             return
-        kb = InlineKeyboardMarkup([[InlineKeyboardButton("📱 打開 MindHarbor 小程序", web_app=WebAppInfo(url=miniapp_url))]])
+        kb = _open_app_markup(miniapp_url)
         await update.effective_message.reply_text("點下面按鈕打開 MindHarbor 視覺化樹洞與呼吸練習：", reply_markup=kb)
 
     async def cmd_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
@@ -164,7 +195,11 @@ def build_telegram_app(token: str, core: MindHarborCore, miniapp_url: str = "") 
 
         if kind == "consent":
             resp = await core.handle_accept_consent("telegram", uid)
-            await q.edit_message_text(resp.text, parse_mode="Markdown")
+            await q.edit_message_text(
+                _format_telegram_text(resp, miniapp_url),
+                reply_markup=_build_markup(resp, miniapp_url),
+                parse_mode="Markdown",
+            )
         elif kind == "mode":
             resp = await core.handle_set_mode("telegram", uid, parts[1])
             await q.edit_message_text(resp.text, parse_mode="Markdown")
