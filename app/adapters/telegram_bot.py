@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update, WebAppInfo
 from telegram.constants import ChatAction
@@ -21,7 +22,9 @@ def _open_app_markup(miniapp_url: str, lang: str = "zh") -> InlineKeyboardMarkup
     if not miniapp_url:
         return None
     label = "📱 Open MindHarbor App" if lang == "en" else "📱 打開 MindHarbor App"
-    return InlineKeyboardMarkup([[InlineKeyboardButton(label, web_app=WebAppInfo(url=miniapp_url))]])
+    sep = "&" if "?" in miniapp_url else "?"
+    versioned_url = f"{miniapp_url}{sep}_t={int(time.time())}"
+    return InlineKeyboardMarkup([[InlineKeyboardButton(label, web_app=WebAppInfo(url=versioned_url))]])
 
 
 def _format_telegram_text(resp: CoreResponse, miniapp_url: str = "") -> str:

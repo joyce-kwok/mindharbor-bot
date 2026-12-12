@@ -62,6 +62,21 @@ class StartPayload(BaseModel):
     invite_code: str = ""
 
 
+class WebStartPayload(BaseModel):
+    invite_code: str
+    session_id: str
+    lang: str = "zh"
+
+
+class WebChatPayload(BaseModel):
+    session_id: str
+    text: str
+
+
+class WebEndPayload(BaseModel):
+    session_id: str
+
+
 def create_api(settings: Settings, core: MindHarborCore) -> FastAPI:
     api = FastAPI(title="MindHarbor Mini App API", version="1.0.0")
     origins = [o.strip() for o in settings.allowed_origins.split(",") if o.strip()] or ["*"]
@@ -181,6 +196,61 @@ def create_api(settings: Settings, core: MindHarborCore) -> FastAPI:
                         await client.post(f"https://api.telegram.org/bot{settings.telegram_bot_token}/sendMessage", json={"chat_id": aid, "text": note})
                     except Exception:
                         pass
+        return {"text": resp.text}
+
+    # --- Web UI Live Chat Trial Endpoints ---
+    @api.post("/api/web/start")
+    async def web_start(payload: WebStartPayload) -> dict:
+        code = payload.invite_code.strip().upper()
+        sid = payload.session_id.strip()
+        if not sid:
+            raise HTTPException(status_code=400, detail="Missing session_id")
+        user = await core.db.get_user_by_platform("web", sid)
+        if user is None:
+            if not code:
+                raise HTTPException(status_code=400, detail="請先輸入邀請碼。")
+            ok, reason, user = await core.db.redeem_invite("web", sid, code, max_trial_users=settings.max_trial_users)
+            if not ok or user is None:
+                if reason == "trial_full":
+                    raise HTTPException(status_code=400, detail=f"試用名額（{settings.max_trial_users}人）已滿。")
+                elif reason == "invalid_code":
+                    raise HTTPException(status_code=400, detail="呢組邀請碼無效。")
+                else:
+                    raise HTTPException(status_code=400, detail="呢組邀請碼已被使用過。")
+            await core.db.accept_consent(user.id)
+            await core.db.set_memory_mode(user.id, "session")
+            if payload.lang in ("en", "zh"):
+                await core.db.set_lang(user.id, payload.lang)
+        greeting = (
+            "Hello! I am here listening. Feel free to share whatever is on your mind. (Web trial is in Single Session mode — ending will produce an emotional summary card for you.)"
+            if (user.lang == "en" or payload.lang == "en")
+            else "你好呀，我喺度聽緊。今日有咩事令你覺得辛苦或想傾吓？隨時打字同我講。（網頁版為單次傾訴模式，結束時會為你總結一張專屬情緒小結卡片）。"
+        )
+        return {"ok": True, "greeting": greeting, "user_id": user.id, "lang": user.lang}
+
+    @api.post("/api/web/chat")
+    async def web_chat(payload: WebChatPayload) -> dict:
+        sid = payload.session_id.strip()
+        text = payload.text.strip()
+        if not sid or not text:
+            raise HTTPException(status_code=400, detail="Missing session_id or text")
+        user = await core.db.get_user_by_platform("web", sid)
+        if user is None:
+            raise HTTPException(status_code=401, detail="請先驗證邀請碼開始試用。")
+        if user.memory_mode != "session":
+            await core.db.set_memory_mode(user.id, "session")
+        resp = await core.handle_chat("web", sid, text, is_public=False, channel_scope="web_dm")
+        return {"text": resp.text}
+
+    @api.post("/api/web/end")
+    async def web_end(payload: WebEndPayload) -> dict:
+        sid = payload.session_id.strip()
+        if not sid:
+            raise HTTPException(status_code=400, detail="Missing session_id")
+        user = await core.db.get_user_by_platform("web", sid)
+        if user is None:
+            raise HTTPException(status_code=401, detail="無效對話。")
+        resp = await core.handle_end_session("web", sid)
         return {"text": resp.text}
 
     web_dir = Path(__file__).resolve().parent.parent / "web"
