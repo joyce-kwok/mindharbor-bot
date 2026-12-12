@@ -154,7 +154,7 @@
 
   <script>
     // 上線時把 API_BASE 改成你 Oracle Cloud + Cloudflare Tunnel 的 HTTPS 網址（例如 https://api.xxx.trycloudflare.com）
-    const API_BASE = new URLSearchParams(location.search).get("api") || "";
+    const API_BASE = new URLSearchParams(location.search).get("api") || (location.protocol.startsWith("http") ? location.origin : "");
     const tg = window.Telegram?.WebApp;
     const initData = tg?.initData || "";
     if (tg) {

@@ -251,6 +251,18 @@ class MindHarborCore:
         except Exception:
             return False
 
+    async def handle_geninvites(self, platform: str, platform_user_id: str, raw_count: str = "") -> CoreResponse:
+        if not self.settings.is_admin(platform, platform_user_id):
+            return CoreResponse(text="🔒 此指令僅限管理員使用。")
+        try:
+            count = int(raw_count.strip()) if raw_count.strip() else 5
+        except ValueError:
+            count = 5
+        count = max(1, min(count, 20))
+        codes = await self.db.create_invite_codes(count)
+        joined = "\n".join(codes)
+        return CoreResponse(text=f"🎟️ 已產生 **{len(codes)}** 組邀請碼：\n```\n{joined}\n```")
+
     async def handle_usage(self, platform: str, platform_user_id: str) -> CoreResponse:
         user = await self.db.get_user_by_platform(platform, platform_user_id)
         if user is None:

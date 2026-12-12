@@ -3,10 +3,12 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+from pathlib import Path
 from urllib.parse import parse_qsl
 
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.config import Settings
@@ -162,5 +164,9 @@ def create_api(settings: Settings, core: MindHarborCore) -> FastAPI:
         uid = _require_tg_user(x_telegram_init_data)
         resp = await core.handle_forget("telegram", uid)
         return {"text": resp.text}
+
+    web_dir = Path(__file__).resolve().parent.parent / "web"
+    if web_dir.is_dir():
+        api.mount("/", StaticFiles(directory=str(web_dir), html=True), name="web")
 
     return api

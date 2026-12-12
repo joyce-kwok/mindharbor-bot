@@ -219,6 +219,8 @@ class MindHarborDiscordClient(discord.Client):
                 resp = await self.core.handle_checkin("discord", uid, arg)
             elif cmd == "usage":
                 resp = await self.core.handle_usage("discord", uid)
+            elif cmd == "geninvites":
+                resp = await self.core.handle_geninvites("discord", uid, arg)
             else:
                 resp = None
 

@@ -136,6 +136,10 @@ def build_telegram_app(token: str, core: MindHarborCore, miniapp_url: str = "") 
     async def cmd_usage(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
         await send_core(update, await core.handle_usage("telegram", str(update.effective_user.id)))
 
+    async def cmd_geninvites(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
+        arg = ctx.args[0] if ctx.args else ""
+        await send_core(update, await core.handle_geninvites("telegram", str(update.effective_user.id), arg))
+
     async def on_callback(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
         q = update.callback_query
         if not q or not q.data:
@@ -205,6 +209,7 @@ def build_telegram_app(token: str, core: MindHarborCore, miniapp_url: str = "") 
         ("link", cmd_link),
         ("checkin", cmd_checkin),
         ("usage", cmd_usage),
+        ("geninvites", cmd_geninvites),
     ]:
         app.add_handler(CommandHandler(name, fn))
 
