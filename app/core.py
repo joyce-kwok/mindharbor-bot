@@ -47,7 +47,7 @@ class MindHarborCore:
                 return CoreResponse(
                     text=(
                         "👋 歡迎來到 **MindHarbor（心靈樹洞試用版）**\n\n"
-                        f"目前為親友封閉試用期（限額 {self.settings.max_trial_users} 人、每人 US${self.settings.trial_budget_usd:.2f}），請輸入你的邀請碼開始：\n"
+                        f"目前為親友封閉試用期（限額 {self.settings.max_trial_users} 人），請輸入你的邀請碼開始：\n"
                         "`/start MH-XXXXXX`"
                     )
                 )
@@ -292,12 +292,23 @@ class MindHarborCore:
         user = await self.db.get_user_by_platform(platform, platform_user_id)
         if user is None:
             return CoreResponse(text="請先輸入 `/start <邀請碼>`。")
+        raw_total_pct = (user.spent_usd / self.settings.trial_budget_usd * 100.0) if self.settings.trial_budget_usd > 0 else 0.0
+        raw_daily_pct = (user.daily_spent_usd / self.settings.daily_soft_limit_usd * 100.0) if self.settings.daily_soft_limit_usd > 0 else 0.0
         if self.settings.is_admin(platform, platform_user_id):
+            if user.lang == "en":
+                return CoreResponse(
+                    text=(
+                        f"📊 **Admin Unlimited Account**\n"
+                        f"• Total used: **{raw_total_pct:.1f}%** of standard quota (Unlimited)\n"
+                        f"• Today's usage: **{raw_daily_pct:.1f}%** of daily allowance"
+                    ),
+                    lang="en",
+                )
             return CoreResponse(
                 text=(
                     f"📊 **Admin 無限額試用帳號**\n"
-                    f"• 累計已用：**US${user.spent_usd:.4f} / ∞（無上限）**\n"
-                    f"• 今日已用：**US${user.daily_spent_usd:.4f}**"
+                    f"• 累計已用：相當於一般額度 **{raw_total_pct:.1f}%**（無上限）\n"
+                    f"• 今日已用：相當於每日額度 **{raw_daily_pct:.1f}%**"
                 )
             )
         days_left = self.settings.trial_days
@@ -309,9 +320,9 @@ class MindHarborCore:
                 days_left = max(0, (created + timedelta(days=self.settings.trial_days) - datetime.now(ZoneInfo("Asia/Hong_Kong"))).days)
             except Exception:
                 pass
-        total_pct = min(100.0, (user.spent_usd / self.settings.trial_budget_usd * 100.0)) if self.settings.trial_budget_usd > 0 else 0.0
+        total_pct = min(100.0, raw_total_pct)
         rem_pct = max(0.0, 100.0 - total_pct)
-        daily_pct = min(100.0, (user.daily_spent_usd / self.settings.daily_soft_limit_usd * 100.0)) if self.settings.daily_soft_limit_usd > 0 else 0.0
+        daily_pct = min(100.0, raw_daily_pct)
         if user.lang == "en":
             return CoreResponse(
                 text=(
