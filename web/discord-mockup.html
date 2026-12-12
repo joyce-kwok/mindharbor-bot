@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindHarbor — Discord Bot Mockup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#313338] text-[#DBDEE1] antialiased font-sans">
+  <div class="mx-auto flex h-screen max-w-4xl border-x border-[#1E1F22]">
+    <!-- Left Discord DM / Channel Sidebar -->
+    <aside class="hidden sm:flex w-60 flex-col bg-[#2B2D31] border-r border-[#1E1F22]">
+      <div class="border-b border-[#1E1F22] px-4 py-3 text-sm font-semibold text-white">
+        私人訊息 (DM)
+      </div>
+      <div class="p-2 space-y-1 text-sm">
+        <div class="flex items-center gap-2.5 rounded-md bg-[#404249] px-2.5 py-2 text-white">
+          <div class="relative flex h-8 w-8 items-center justify-center rounded-full bg-teal-600 text-sm">🫶
+            <span class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#2B2D31] bg-[#23A55A]"></span>
+          </div>
+          <div class="leading-tight">
+            <div class="font-medium flex items-center gap-1">
+              MindHarbor
+              <span class="rounded bg-[#5865F2] px-1 py-0.2 text-[9px] font-bold uppercase text-white">APP</span>
+            </div>
+            <div class="text-[11px] text-[#949BA4]">正在聆聽你的想法</div>
+          </div>
+        </div>
+        <div class="px-2 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-[#949BA4]">
+          公開頻道（記憶完全隔離）
+        </div>
+        <div class="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[#949BA4]">
+          <span>#</span> <span>樹洞與集思廣益</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="flex flex-1 flex-col bg-[#313338]">
+      <header class="flex items-center justify-between border-b border-[#1E1F22] px-4 py-3">
+        <div class="flex items-center gap-2">
+          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-teal-600 text-xs">🫶</span>
+          <span class="font-semibold text-white text-sm">MindHarbor</span>
+          <span class="rounded bg-[#5865F2] px-1.5 py-0.5 text-[10px] font-bold text-white">APP</span>
+        </div>
+        <span class="text-xs text-[#949BA4]">僅你與 Bot 可見 (DM)</span>
+      </header>
+
+      <div class="flex-1 overflow-y-auto px-4 py-4 space-y-5 text-[14px]">
+        <!-- User /mode -->
+        <div class="flex gap-3">
+          <div class="h-9 w-9 shrink-0 rounded-full bg-amber-600 flex items-center justify-center font-bold text-white text-xs">H</div>
+          <div>
+            <div class="flex items-baseline gap-2">
+              <span class="font-semibold text-white">Hina</span>
+              <span class="text-[11px] text-[#949BA4]">今天 22:14</span>
+            </div>
+            <p class="mt-0.5 text-[#DBDEE1]"><code class="rounded bg-[#1E1F22] px-1.5 py-0.5 text-xs">/mode</code></p>
+          </div>
+        </div>
+
+        <!-- Bot Mode Buttons -->
+        <div class="flex gap-3">
+          <div class="h-9 w-9 shrink-0 rounded-full bg-teal-600 flex items-center justify-center text-sm">🫶</div>
+          <div class="space-y-2">
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold text-white">MindHarbor</span>
+              <span class="rounded bg-[#5865F2] px-1 py-0.2 text-[9px] font-bold text-white">APP</span>
+              <span class="text-[11px] text-[#949BA4]">今天 22:14</span>
+            </div>
+            <p class="text-[#DBDEE1]">請選擇記憶模式：</p>
+            <div class="flex flex-wrap gap-2">
+              <button class="rounded-[3px] bg-[#DA373C] px-3.5 py-1.5 text-xs font-medium text-white">🔥 /vent 焚化</button>
+              <button class="rounded-[3px] bg-[#5865F2] px-3.5 py-1.5 text-xs font-medium text-white">📝 /session 單次小結</button>
+              <button class="rounded-[3px] bg-[#4E5058] px-3.5 py-1.5 text-xs font-medium text-white">📓 /journal 長期記憶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- User chat -->
+        <div class="flex gap-3">
+          <div class="h-9 w-9 shrink-0 rounded-full bg-amber-600 flex items-center justify-center font-bold text-white text-xs">H</div>
+          <div>
+            <div class="flex items-baseline gap-2">
+              <span class="font-semibold text-white">Hina</span>
+              <span class="text-[11px] text-[#949BA4]">今天 22:15</span>
+            </div>
+            <p class="mt-0.5 text-[#DBDEE1]">聽日要見工好緊張，成晚訓唔著…</p>
+          </div>
+        </div>
+
+        <!-- Bot reply -->
+        <div class="flex gap-3">
+          <div class="h-9 w-9 shrink-0 rounded-full bg-teal-600 flex items-center justify-center text-sm">🫶</div>
+          <div class="space-y-2 max-w-xl">
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold text-white">MindHarbor</span>
+              <span class="rounded bg-[#5865F2] px-1 py-0.2 text-[9px] font-bold text-white">APP</span>
+              <span class="text-[11px] text-[#949BA4]">今天 22:15</span>
+            </div>
+            <p class="text-[#DBDEE1] leading-relaxed">
+              見工前一晚緊張到訓唔著真係好常見，因為你好重視聽日嘅表現。唔使強迫自己即刻訓著，不如試下輸入 <code class="rounded bg-[#1E1F22] px-1 py-0.5 text-xs">/ground</code> 一齊做兩分鐘 4-7-8 呼吸放慢個心跳先？
+            </p>
+          </div>
+        </div>
+
+        <!-- User /ground -->
+        <div class="flex gap-3">
+          <div class="h-9 w-9 shrink-0 rounded-full bg-amber-600 flex items-center justify-center font-bold text-white text-xs">H</div>
+          <div>
+            <div class="flex items-baseline gap-2">
+              <span class="font-semibold text-white">Hina</span>
+              <span class="text-[11px] text-[#949BA4]">今天 22:16</span>
+            </div>
+            <p class="mt-0.5 text-[#DBDEE1]"><code class="rounded bg-[#1E1F22] px-1.5 py-0.5 text-xs">/ground</code></p>
+          </div>
+        </div>
+
+        <!-- Bot Grounding Buttons -->
+        <div class="flex gap-3">
+          <div class="h-9 w-9 shrink-0 rounded-full bg-teal-600 flex items-center justify-center text-sm">🫶</div>
+          <div class="space-y-2">
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold text-white">MindHarbor</span>
+              <span class="rounded bg-[#5865F2] px-1 py-0.2 text-[9px] font-bold text-white">APP</span>
+              <span class="text-[11px] text-[#949BA4]">今天 22:16</span>
+            </div>
+            <p class="text-[#DBDEE1]"><strong>🫶 情緒急救箱（免打字、免費）</strong><br/>揀一個你想做嘅練習：</p>
+            <div class="flex flex-wrap gap-2">
+              <button class="rounded-[3px] bg-[#5865F2] px-3.5 py-1.5 text-xs font-medium text-white">🌬️ 4-7-8 呼吸法</button>
+              <button class="rounded-[3px] bg-[#248046] px-3.5 py-1.5 text-xs font-medium text-white">🌿 5-4-3-2-1 感官著陸</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input bar -->
+      <div class="px-4 pb-4 pt-2">
+        <div class="rounded-lg bg-[#383A40] px-4 py-2.5 text-sm text-[#949BA4]">
+          傳送訊息給 @MindHarbor（或輸入 /mode、/style、/memory、/burn）
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

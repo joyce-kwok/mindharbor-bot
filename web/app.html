@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MindHarbor Mini App</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes breathePulse {
+      0%, 100% { transform: scale(0.88); opacity: 0.75; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    .breathe-active {
+      transition: transform 1s ease-in-out, box-shadow 1s ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased">
+  <div class="mx-auto flex h-dvh max-w-md flex-col border-x border-slate-900 bg-slate-950">
+    <!-- Top Header + 3-Tier Mode Switcher -->
+    <header class="border-b border-slate-800/80 bg-slate-900/80 px-4 pt-3 pb-3 backdrop-blur">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-500/20 text-sm">🫶</span>
+          <div>
+            <h1 class="text-sm font-semibold text-white leading-none">MindHarbor</h1>
+            <p id="budgetLabel" class="text-[11px] text-slate-400 mt-0.5">額度 US$0.14 / $3.00</p>
+          </div>
+        </div>
+        <button onclick="openCrisis()" class="rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-300">
+          求助熱線
+        </button>
+      </div>
+
+      <!-- 3-Tier Memory Mode Pills -->
+      <div class="mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-slate-950 p-1 text-xs">
+        <button id="mode-vent" onclick="setMode('vent')" class="rounded-lg py-1.5 font-medium transition text-slate-400">
+          🔥 焚化
+        </button>
+        <button id="mode-session" onclick="setMode('session')" class="rounded-lg py-1.5 font-medium transition bg-teal-500/20 text-teal-300">
+          📝 單次
+        </button>
+        <button id="mode-journal" onclick="setMode('journal')" class="rounded-lg py-1.5 font-medium transition text-slate-400">
+          📓 長期
+        </button>
+      </div>
+    </header>
+
+    <!-- Tab 1: Chat -->
+    <section id="tab-chat" class="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+      <!-- Style Pills -->
+      <div class="flex gap-1.5 overflow-x-auto pb-1 text-[11px]">
+        <button onclick="setStyle(this)" class="style-pill shrink-0 rounded-full border border-teal-500/40 bg-teal-500/15 px-3 py-1 text-teal-200">🫂 純粹傾聽</button>
+        <button onclick="setStyle(this)" class="style-pill shrink-0 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-slate-300">🧭 蘇格拉底提問</button>
+        <button onclick="setStyle(this)" class="style-pill shrink-0 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-slate-300">🛠️ 理性行動派</button>
+      </div>
+
+      <div id="chatMessages" class="space-y-3 pt-1">
+        <div class="max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-200 leading-relaxed">
+          夜晚好呀，今日過得點？如果想純粹呻吓、唔想留任何紀錄，可以隨時轉去上面「🔥 焚化」模式。
+        </div>
+        <div class="ml-auto max-w-[82%] rounded-2xl rounded-tr-sm bg-teal-600 px-3.5 py-2.5 text-sm text-white leading-relaxed">
+          呢排返工好大壓力，覺得自己點做都唔夠好…
+        </div>
+        <div class="max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-200 leading-relaxed">
+          辛苦你喇，成日覺得自己唔夠好其實好攰。我喺度聽緊，唔急住解決，你想講邊一件事最令你覺得唞唔到氣？
+        </div>
+      </div>
+    </section>
+
+    <!-- Chat Input Bar (visible on chat tab) -->
+    <div id="chatBar" class="border-t border-slate-800/80 bg-slate-900/70 px-3 py-2.5 flex items-center gap-2">
+      <button onclick="burnChat()" title="焚毀對話" class="rounded-xl bg-slate-800 px-3 py-2 text-xs text-rose-300 hover:bg-slate-700">
+        🔥
+      </button>
+      <input id="chatInput" type="text" placeholder="講吓你而家嘅感受..." class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
+      <button onclick="sendMsg()" class="rounded-xl bg-teal-500 px-4 py-2 text-xs font-semibold text-slate-950">送出</button>
+    </div>
+
+    <!-- Tab 2: Quick Grounding (Zero Token) -->
+    <section id="tab-ground" class="hidden flex-1 overflow-y-auto px-5 py-6 space-y-6">
+      <div class="text-center space-y-1">
+        <h2 class="text-base font-semibold text-white">🌬️ 4-7-8 呼吸練習</h2>
+        <p class="text-xs text-slate-400">免打字、完全免費 · 跟住圓圈節奏吸氣同呼氣</p>
+      </div>
+
+      <div class="flex flex-col items-center justify-center py-4">
+        <div id="breathCircle" class="breathe-active flex h-40 w-40 items-center justify-center rounded-full border-2 border-teal-400/50 bg-teal-500/15 shadow-[0_0_40px_rgba(20,184,166,0.2)]">
+          <div class="text-center">
+            <div id="breathLabel" class="text-sm font-semibold text-teal-200">準備好</div>
+            <div id="breathTimer" class="text-2xl font-bold text-white mt-1">按開始</div>
+          </div>
+        </div>
+        <button id="breathBtn" onclick="toggleBreath()" class="mt-6 rounded-xl bg-teal-500 px-6 py-2.5 text-sm font-semibold text-slate-950">
+          開始 4-7-8 呼吸
+        </button>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-2.5">
+        <h3 class="text-xs font-semibold text-slate-200">🌿 5-4-3-2-1 感官著陸（點擊完成）</h3>
+        <div class="space-y-2 text-xs">
+          <label class="flex items-center gap-2.5 text-slate-300"><input type="checkbox" class="accent-teal-400 h-4 w-4" /> 5 樣你而家見到嘅嘢</label>
+          <label class="flex items-center gap-2.5 text-slate-300"><input type="checkbox" class="accent-teal-400 h-4 w-4" /> 4 樣你摸到／感覺到嘅質感</label>
+          <label class="flex items-center gap-2.5 text-slate-300"><input type="checkbox" class="accent-teal-400 h-4 w-4" /> 3 樣你聽到嘅聲音</label>
+          <label class="flex items-center gap-2.5 text-slate-300"><input type="checkbox" class="accent-teal-400 h-4 w-4" /> 2 樣你聞到嘅氣味</label>
+          <label class="flex items-center gap-2.5 text-slate-300"><input type="checkbox" class="accent-teal-400 h-4 w-4" /> 1 樣口入面嘅味道 / 飲啖水</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Memory Vault -->
+    <section id="tab-memory" class="hidden flex-1 overflow-y-auto px-4 py-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-semibold text-white">🧠 記憶保險箱</h2>
+          <p class="text-xs text-slate-400">只存重點摘要，無存逐字原文，你可隨時刪走</p>
+        </div>
+        <button onclick="forgetAll()" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300">
+          🧹 一鍵全清
+        </button>
+      </div>
+
+      <div id="memoryList" class="space-y-2.5">
+        <div class="flex items-start justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
+          <div>
+            <span class="inline-block rounded bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300">壓力</span>
+            <p class="mt-1.5 text-sm text-slate-200">近期工作量增加，擔心表現未如理想。</p>
+            <p class="mt-1 text-[11px] text-slate-500">2026-12-10 · 僅私訊可見</p>
+          </div>
+          <button onclick="this.parentElement.remove()" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1">刪除</button>
+        </div>
+        <div class="flex items-start justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
+          <div>
+            <span class="inline-block rounded bg-teal-500/15 px-2 py-0.5 text-[11px] font-medium text-teal-300">放鬆</span>
+            <p class="mt-1.5 text-sm text-slate-200">星期五同朋友食完飯之後心情明顯輕鬆咗。</p>
+            <p class="mt-1 text-[11px] text-slate-500">2026-12-11 · 僅私訊可見</p>
+          </div>
+          <button onclick="this.parentElement.remove()" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1">刪除</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="grid grid-cols-3 border-t border-slate-800 bg-slate-900/90 text-xs">
+      <button onclick="switchTab('chat')" id="nav-chat" class="py-3 font-medium text-teal-300">💬 樹洞對話</button>
+      <button onclick="switchTab('ground')" id="nav-ground" class="py-3 font-medium text-slate-400">🫶 急救箱</button>
+      <button onclick="switchTab('memory')" id="nav-memory" class="py-3 font-medium text-slate-400">🧠 記憶管理</button>
+    </nav>
+  </div>
+
+  <script>
+    // 上線時把 API_BASE 改成你 Oracle Cloud + Cloudflare Tunnel 的 HTTPS 網址（例如 https://api.xxx.trycloudflare.com）
+    const API_BASE = new URLSearchParams(location.search).get("api") || "";
+    const tg = window.Telegram?.WebApp;
+    const initData = tg?.initData || "";
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    async function apiCall(path, method = "GET", body = null) {
+      if (!API_BASE || !initData) return null;
+      const res = await fetch(`${API_BASE}${path}`, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": initData,
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function syncMe() {
+      try {
+        const me = await apiCall("/api/me");
+        if (!me || !me.registered) return;
+        document.getElementById("budgetLabel").textContent = `額度 US$${me.spent_usd.toFixed(2)} / $${me.trial_budget_usd.toFixed(2)}`;
+        setModeUI(me.memory_mode);
+        renderMemories(me.memories || []);
+      } catch (e) {
+        console.warn("Offline/Demo mode:", e);
+      }
+    }
+
+    function renderMemories(items) {
+      const list = document.getElementById("memoryList");
+      if (!items.length) {
+        list.innerHTML = '<p class="text-center text-xs text-slate-500 py-8">📭 目前無長期記憶摘要</p>';
+        return;
+      }
+      list.innerHTML = items.map(m => `
+        <div class="flex items-start justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
+          <div>
+            <span class="inline-block rounded bg-teal-500/15 px-2 py-0.5 text-[11px] font-medium text-teal-300">${m.emotion_tag || "紀錄"}</span>
+            <p class="mt-1.5 text-sm text-slate-200">${m.summary}</p>
+            <p class="mt-1 text-[11px] text-slate-500">${(m.created_at || "").slice(0, 10)} · 僅私訊可見</p>
+          </div>
+          <button onclick="deleteMemoryItem(${m.id}, this)" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1">刪除</button>
+        </div>
+      `).join("");
+    }
+
+    async function deleteMemoryItem(id, btn) {
+      btn.parentElement.remove();
+      await apiCall(`/api/memories/${id}`, "DELETE").catch(() => {});
+    }
+
+    function switchTab(tab) {
+      ["chat", "ground", "memory"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`nav-${t}`).className = t === tab
+          ? "py-3 font-medium text-teal-300"
+          : "py-3 font-medium text-slate-400";
+      });
+      document.getElementById("chatBar").classList.toggle("hidden", tab !== "chat");
+      if (tab === "memory") syncMe();
+    }
+
+    function setModeUI(mode) {
+      ["vent", "session", "journal"].forEach(m => {
+        const el = document.getElementById(`mode-${m}`);
+        el.className = m === mode
+          ? "rounded-lg py-1.5 font-medium transition bg-teal-500/20 text-teal-300"
+          : "rounded-lg py-1.5 font-medium transition text-slate-400";
+      });
+    }
+
+    async function setMode(mode) {
+      setModeUI(mode);
+      await apiCall("/api/mode", "POST", { mode }).catch(() => {});
+    }
+
+    function setStyle(btn) {
+      document.querySelectorAll(".style-pill").forEach(el => {
+        el.className = "style-pill shrink-0 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-slate-300";
+      });
+      btn.className = "style-pill shrink-0 rounded-full border border-teal-500/40 bg-teal-500/15 px-3 py-1 text-teal-200";
+    }
+
+    async function sendMsg() {
+      const inp = document.getElementById("chatInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      const box = document.getElementById("chatMessages");
+      const div = document.createElement("div");
+      div.className = "ml-auto max-w-[82%] rounded-2xl rounded-tr-sm bg-teal-600 px-3.5 py-2.5 text-sm text-white";
+      div.textContent = val;
+      box.appendChild(div);
+      inp.value = "";
+      box.parentElement.scrollTop = box.parentElement.scrollHeight;
+
+      try {
+        const res = await apiCall("/api/chat", "POST", { text: val });
+        if (res?.text) {
+          const reply = document.createElement("div");
+          reply.className = "max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-200 leading-relaxed";
+          reply.textContent = res.text;
+          box.appendChild(reply);
+          box.parentElement.scrollTop = box.parentElement.scrollHeight;
+          syncMe();
+        }
+      } catch (e) {
+        console.warn("Chat API error:", e);
+      }
+    }
+
+    async function burnChat() {
+      document.getElementById("chatMessages").innerHTML =
+        '<div class="text-center text-xs text-slate-500 py-8">🔥 剛才嘅暫存對話已經徹底焚毀</div>';
+      await apiCall("/api/burn", "POST").catch(() => {});
+    }
+
+    async function forgetAll() {
+      document.getElementById("memoryList").innerHTML =
+        '<p class="text-center text-xs text-slate-500 py-8">📭 所有長期記憶已清空</p>';
+      await apiCall("/api/forget", "POST").catch(() => {});
+    }
+
+    syncMe();
+
+    function openCrisis() {
+      alert("香港 24 小時支援熱線：\n• 撒瑪利亞防止自殺會：2389 2222\n• 生命熱線：2382 0000\n• 醫管局精神健康專線：2466 7350\n• 緊急求助：999");
+    }
+
+    let breathTimer = null;
+    function toggleBreath() {
+      const btn = document.getElementById("breathBtn");
+      const circle = document.getElementById("breathCircle");
+      const label = document.getElementById("breathLabel");
+      const timerEl = document.getElementById("breathTimer");
+      if (breathTimer) {
+        clearInterval(breathTimer);
+        breathTimer = null;
+        btn.textContent = "開始 4-7-8 呼吸";
+        label.textContent = "準備好";
+        timerEl.textContent = "按開始";
+        circle.style.transform = "scale(1)";
+        return;
+      }
+      const phases = [
+        { name: "慢慢吸氣", secs: 4, scale: "scale(1.18)" },
+        { name: "輕輕閉氣", secs: 7, scale: "scale(1.18)" },
+        { name: "慢慢呼氣", secs: 8, scale: "scale(0.88)" },
+      ];
+      let p = 0, rem = phases[0].secs;
+      btn.textContent = "停止練習";
+      const tick = () => {
+        label.textContent = phases[p].name;
+        timerEl.textContent = `${rem}s`;
+        circle.style.transform = phases[p].scale;
+        rem--;
+        if (rem < 0) {
+          p = (p + 1) % phases.length;
+          rem = phases[p].secs;
+        }
+      };
+      tick();
+      breathTimer = setInterval(tick, 1000);
+    }
+  </script>
+</body>
+</html>

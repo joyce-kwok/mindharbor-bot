@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.pyc
+
+# Environment / credentials
+.env
+secrets/
+
+# Runtime data (SQLite DB + WAL/SHM)
+data/
