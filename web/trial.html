@@ -294,17 +294,25 @@
 
     let isTrialActive = false;
 
-    // Prefill code from URL
+    const INVITE_STORAGE_KEY = "mh_saved_invite_code";
+
+    // Prefill code from URL or localStorage
     const urlParams = new URLSearchParams(location.search);
-    const codeParam = urlParams.get("code");
+    let codeParam = urlParams.get("code") || localStorage.getItem(INVITE_STORAGE_KEY) || "";
     if (codeParam) {
-      document.getElementById("trialInviteInput").value = codeParam.trim().toUpperCase();
+      codeParam = codeParam.trim().toUpperCase();
+      document.getElementById("trialInviteInput").value = codeParam;
+      localStorage.setItem(INVITE_STORAGE_KEY, codeParam);
       activateTrial();
     }
 
     async function activateTrial() {
       const inp = document.getElementById("trialInviteInput");
-      const code = inp.value.trim().toUpperCase();
+      let code = inp.value.trim().toUpperCase();
+      if (!code) {
+        code = (localStorage.getItem(INVITE_STORAGE_KEY) || "").trim().toUpperCase();
+        if (code) inp.value = code;
+      }
       const errEl = document.getElementById("lockError");
       errEl.classList.add("hidden");
 
@@ -314,6 +322,7 @@
         return;
       }
 
+      localStorage.setItem(INVITE_STORAGE_KEY, code);
       errEl.textContent = "🎄 正在驗證邀請碼並連線 MindHarbor...";
       errEl.className = "text-xs text-amber-300";
       errEl.classList.remove("hidden");

@@ -290,9 +290,11 @@
       DISCORD_INVITE_URL: "https://discord.com/oauth2/authorize?client_id=1581314815387762760&permissions=947040369728&integration_type=0&scope=bot%20applications.commands",
     };
 
-    const prefillCode = new URLSearchParams(location.search).get("code");
+    const INVITE_STORAGE_KEY = "mh_saved_invite_code";
+    const prefillCode = new URLSearchParams(location.search).get("code") || localStorage.getItem(INVITE_STORAGE_KEY) || "";
     if (prefillCode) {
       document.getElementById("inviteInput").value = prefillCode.trim().toUpperCase();
+      localStorage.setItem(INVITE_STORAGE_KEY, prefillCode.trim().toUpperCase());
     }
 
     const I18N = {
@@ -638,7 +640,11 @@
     }
 
     function getCleanCode() {
-      return document.getElementById("inviteInput").value.trim().toUpperCase();
+      const code = document.getElementById("inviteInput").value.trim().toUpperCase();
+      if (code) {
+        localStorage.setItem(INVITE_STORAGE_KEY, code);
+      }
+      return code;
     }
 
     function showStatus(msg) {
