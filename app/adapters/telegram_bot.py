@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import asyncio
+
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update, WebAppInfo
+from telegram.constants import ChatAction
 from telegram.ext import (
     Application,
     CallbackQueryHandler,
@@ -231,13 +234,28 @@ def build_telegram_app(token: str, core: MindHarborCore, miniapp_url: str = "") 
             return
         is_public = update.effective_chat.type != "private"
         scope = "dm" if not is_public else f"tg_group_{update.effective_chat.id}"
-        resp = await core.handle_chat(
-            "telegram",
-            str(update.effective_user.id),
-            update.effective_message.text,
-            is_public=is_public,
-            channel_scope=scope,
-        )
+
+        async def keep_typing() -> None:
+            try:
+                while True:
+                    if update.effective_chat:
+                        await update.effective_chat.send_action(ChatAction.TYPING)
+                    await asyncio.sleep(4)
+            except asyncio.CancelledError:
+                pass
+
+        typing_task = asyncio.create_task(keep_typing())
+        try:
+            resp = await core.handle_chat(
+                "telegram",
+                str(update.effective_user.id),
+                update.effective_message.text,
+                is_public=is_public,
+                channel_scope=scope,
+            )
+        finally:
+            typing_task.cancel()
+
         await send_core(update, resp)
 
     for name, fn in [

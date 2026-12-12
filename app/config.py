@@ -26,7 +26,7 @@ class Settings(BaseSettings):
 
     db_path: str = "./data/mindharbor.db"
     default_timezone: str = "Asia/Hong_Kong"
-    idle_flush_minutes: int = 30
+    idle_flush_minutes: int = 5
 
     miniapp_url: str = ""
     api_host: str = "0.0.0.0"
