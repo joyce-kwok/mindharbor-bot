@@ -239,7 +239,7 @@ def create_api(settings: Settings, core: MindHarborCore) -> FastAPI:
             raise HTTPException(status_code=401, detail="請先驗證邀請碼開始試用。")
         if user.memory_mode != "session":
             await core.db.set_memory_mode(user.id, "session")
-        resp = await core.handle_chat("web", sid, text, is_public=False, channel_scope="web_dm")
+        resp = await core.handle_chat("web", sid, text, is_public=False, channel_scope="dm")
         return {"text": resp.text}
 
     @api.post("/api/web/end")
