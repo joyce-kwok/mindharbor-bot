@@ -326,6 +326,7 @@
           ? t.adminQuota
           : t.remQuota((me.remaining_pct ?? 100).toFixed(1));
         setModeUI(me.memory_mode);
+        setStyleUI(me.style || "listener");
         renderMemories(me.memories || []);
       } catch (e) {
         console.warn("Offline/Demo mode:", e);
@@ -730,11 +731,21 @@
       }
     }
 
-    function setStyle(btn) {
+    function setStyleUI(style) {
+      const active = ["listener", "socratic", "action"].includes(style) ? style : "listener";
       document.querySelectorAll(".style-pill").forEach(el => {
         el.className = "style-pill shrink-0 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-slate-300";
       });
-      btn.className = "style-pill shrink-0 rounded-full border border-teal-500/40 bg-teal-500/15 px-3 py-1 text-teal-200";
+      const target = document.getElementById(`style-${active}`);
+      if (target) {
+        target.className = "style-pill shrink-0 rounded-full border border-teal-500/40 bg-teal-500/15 px-3 py-1 text-teal-200";
+      }
+    }
+
+    async function setStyle(btn) {
+      const style = (btn?.id || "").replace("style-", "") || "listener";
+      setStyleUI(style);
+      await apiCall("/api/style", "POST", { style }).catch(() => {});
     }
 
     const CHAT_STORAGE_KEY = "mindharbor_client_chat_v1";

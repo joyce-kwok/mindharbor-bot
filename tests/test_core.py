@@ -20,8 +20,10 @@ from app.memory_buffer import MemoryBufferStore
 class FakeLLM:
     def __init__(self, chat_cost: float = 1.0) -> None:
         self.chat_cost = chat_cost
+        self.last_style: str | None = None
 
     async def chat_reply(self, user_message, recent_turns, style, journal_memories, is_public=False, lang="zh"):
+        self.last_style = style
         mem_count = len(journal_memories)
         return LLMResult(text=f"reply(public={is_public},mems={mem_count},lang={lang}): {user_message}", cost_usd=self.chat_cost)
 
@@ -193,3 +195,24 @@ class MindHarborCoreTests(unittest.IsolatedAsyncioTestCase):
 
         r_crisis = await self.core.handle_chat("telegram", "en_u", "I want to kill myself")
         self.assertIn("2896 0000", r_crisis.text)
+
+    async def test_web_style_switching(self) -> None:
+        self.core.llm = FakeLLM(chat_cost=0.1)  # type: ignore[assignment]
+        codes = await self.db.create_invite_codes(1)
+        ok, _reason, user = await self.db.redeem_invite("web", "web_sess_1", codes[0], max_trial_users=20)
+        self.assertTrue(ok)
+        assert user is not None
+        await self.db.accept_consent(user.id)
+        await self.db.set_memory_mode(user.id, "session")
+
+        await self.core.handle_chat("web", "web_sess_1", "msg 1")
+        self.assertEqual(self.core.llm.last_style, "listener")
+
+        await self.db.set_style(user.id, "socratic")
+        await self.core.handle_chat("web", "web_sess_1", "msg 2")
+        self.assertEqual(self.core.llm.last_style, "socratic")
+
+        await self.db.set_style(user.id, "action")
+        await self.core.handle_chat("web", "web_sess_1", "msg 3")
+        self.assertEqual(self.core.llm.last_style, "action")
+

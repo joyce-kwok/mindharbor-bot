@@ -129,6 +129,17 @@
         </button>
       </div>
 
+      <!-- Tone / Style Selector Bar -->
+      <div class="border-b border-slate-800/70 bg-slate-900/40 px-4 py-2 space-y-1">
+        <div class="flex items-center gap-1.5 overflow-x-auto text-xs">
+          <span id="txt-style-label" class="text-[11px] text-slate-400 shrink-0 mr-1">對話語氣：</span>
+          <button id="trial-style-listener" type="button" onclick="selectTrialStyle('listener')" class="trial-style-pill shrink-0 rounded-full border border-amber-500/50 bg-amber-500/20 px-3 py-1 font-medium text-amber-200 transition">🫂 純粹傾聽</button>
+          <button id="trial-style-socratic" type="button" onclick="selectTrialStyle('socratic')" class="trial-style-pill shrink-0 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 font-medium text-slate-300 hover:border-slate-600 transition">🧭 蘇格拉底提問</button>
+          <button id="trial-style-action" type="button" onclick="selectTrialStyle('action')" class="trial-style-pill shrink-0 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 font-medium text-slate-300 hover:border-slate-600 transition">🛠️ 理性行動派</button>
+        </div>
+        <p id="txt-style-desc" class="text-[11px] text-slate-400">先接住感受，溫柔陪伴，不說教不急著給建議</p>
+      </div>
+
       <!-- Messages Box -->
       <div id="trialChatMessages" class="flex-1 min-h-[360px] max-h-[550px] overflow-y-auto space-y-3 p-4 text-sm bg-slate-950/60">
       </div>
@@ -307,8 +318,12 @@
       (location.hostname.includes("vercel.app") ? DEFAULT_BACKEND_URL : "")).replace(/\/+$/, "");
 
     const INVITE_STORAGE_KEY = "mh_saved_invite_code";
+    const STYLE_STORAGE_KEY = "mh_trial_style";
+    const VALID_TRIAL_STYLES = ["listener", "socratic", "action"];
 
     let trialLang = localStorage.getItem("mh_trial_lang") || "zh";
+    const savedTrialStyle = localStorage.getItem(STYLE_STORAGE_KEY);
+    let trialStyle = VALID_TRIAL_STYLES.includes(savedTrialStyle) ? savedTrialStyle : "listener";
 
     const TRIAL_I18N = {
       zh: {
@@ -326,6 +341,12 @@
         gateBackBtn: "← 返回主頁輸入邀請碼",
         sessionStatus: "單次傾訴模式中 · 對話不留長期紀錄",
         endBtn: "📝 結束並出卡片",
+        styleLabel: "對話語氣：",
+        styles: {
+          listener: { label: "🫂 純粹傾聽", desc: "先接住感受，溫柔陪伴，不說教不急著給建議" },
+          socratic: { label: "🧭 蘇格拉底提問", desc: "同理後每次只問一個溫柔小問題，陪你釐清思緒" },
+          action: { label: "🛠️ 理性行動派", desc: "簡短認可壓力，幫你把煩惱拆成今日做得到的一小步" }
+        },
         chatPlaceholder: "講吓你而家嘅感受...（按 Enter 發送）",
         sendBtn: "送出",
         connErr: "❌ 無法連線伺服器，請稍後重試。",
@@ -350,6 +371,12 @@
         gateBackBtn: "← Back to Home to Enter Code",
         sessionStatus: "Single Session Mode · No logs retained",
         endBtn: "📝 End & Get Card",
+        styleLabel: "Tone:",
+        styles: {
+          listener: { label: "🫂 Pure Listener", desc: "Empathy and validation first — no unsolicited advice" },
+          socratic: { label: "🧭 Gentle Socratic", desc: "One gentle question at a time to help untangle thoughts" },
+          action: { label: "🛠️ Practical Action", desc: "Break overwhelming stress into one small, doable step today" }
+        },
         chatPlaceholder: "Share what's on your mind... (Press Enter to send)",
         sendBtn: "Send",
         connErr: "❌ Unable to connect to server. Please try again later.",
@@ -360,6 +387,37 @@
         fbFail: "⚠️ Failed to send. Please try again later."
       }
     };
+
+    function applyTrialStyleUI(style) {
+      trialStyle = VALID_TRIAL_STYLES.includes(style) ? style : "listener";
+      const t = TRIAL_I18N[trialLang];
+      const activeClass = "trial-style-pill shrink-0 rounded-full border border-amber-500/50 bg-amber-500/20 px-3 py-1 font-medium text-amber-200 transition";
+      const inactiveClass = "trial-style-pill shrink-0 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 font-medium text-slate-300 hover:border-slate-600 transition";
+      VALID_TRIAL_STYLES.forEach((s) => {
+        const el = document.getElementById(`trial-style-${s}`);
+        if (el) {
+          el.className = s === trialStyle ? activeClass : inactiveClass;
+          if (t.styles && t.styles[s]) el.textContent = t.styles[s].label;
+        }
+      });
+      const descEl = document.getElementById("txt-style-desc");
+      if (descEl && t.styles && t.styles[trialStyle]) {
+        descEl.textContent = t.styles[trialStyle].desc;
+      }
+    }
+
+    async function selectTrialStyle(style) {
+      if (!VALID_TRIAL_STYLES.includes(style)) return;
+      localStorage.setItem(STYLE_STORAGE_KEY, style);
+      applyTrialStyleUI(style);
+      if (isTrialActive) {
+        fetch(`${API_BASE}/api/web/style`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: webSessionId, style })
+        }).catch(() => {});
+      }
+    }
 
     function applyTrialLang(lang) {
       trialLang = lang === "en" ? "en" : "zh";
@@ -382,6 +440,9 @@
       if (statusEl) statusEl.textContent = t.sessionStatus;
       const endBtn = document.getElementById("txt-end-btn");
       if (endBtn) endBtn.textContent = t.endBtn;
+      const styleLabelEl = document.getElementById("txt-style-label");
+      if (styleLabelEl) styleLabelEl.textContent = t.styleLabel;
+      applyTrialStyleUI(trialStyle);
       const chatInp = document.getElementById("trialChatInput");
       if (chatInp) chatInp.placeholder = t.chatPlaceholder;
       const sendBtn = document.getElementById("btnTrialSend");
@@ -414,7 +475,12 @@
         const res = await fetch(`${API_BASE}/api/web/start`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ invite_code: code, session_id: webSessionId, lang: trialLang })
+          body: JSON.stringify({
+            invite_code: code,
+            session_id: webSessionId,
+            lang: trialLang,
+            ...(savedTrialStyle && VALID_TRIAL_STYLES.includes(savedTrialStyle) ? { style: savedTrialStyle } : {})
+          })
         });
         const data = await res.json();
         if (!res.ok) {
@@ -427,6 +493,10 @@
 
         localStorage.setItem(INVITE_STORAGE_KEY, code);
         isTrialActive = true;
+        if (data.style && VALID_TRIAL_STYLES.includes(data.style)) {
+          localStorage.setItem(STYLE_STORAGE_KEY, data.style);
+          applyTrialStyleUI(data.style);
+        }
         document.getElementById("lockCard").classList.add("hidden");
         document.getElementById("chatCard").classList.remove("hidden");
         appendBubble("assistant", data.greeting);
@@ -705,7 +775,7 @@
         const res = await fetch(`${API_BASE}/api/web/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session_id: webSessionId, text: val })
+          body: JSON.stringify({ session_id: webSessionId, text: val, style: trialStyle, lang: trialLang })
         });
         typingDiv.remove();
         const data = await res.json();

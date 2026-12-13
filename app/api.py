@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app.config import Settings
+from app.config import STYLE_LABELS, Settings
 from app.core import MindHarborCore
 
 
@@ -66,11 +66,19 @@ class WebStartPayload(BaseModel):
     invite_code: str
     session_id: str
     lang: str = "zh"
+    style: str | None = None
+
+
+class WebStylePayload(BaseModel):
+    session_id: str
+    style: str
 
 
 class WebChatPayload(BaseModel):
     session_id: str
     text: str
+    style: str | None = None
+    lang: str | None = None
 
 
 class WebEndPayload(BaseModel):
@@ -224,14 +232,35 @@ def create_api(settings: Settings, core: MindHarborCore) -> FastAPI:
 
         await core.db.accept_consent(user.id)
         await core.db.set_memory_mode(user.id, "session")
+        effective_lang = payload.lang if payload.lang in ("en", "zh") else user.lang
         if payload.lang in ("en", "zh"):
             await core.db.set_lang(user.id, payload.lang)
+        active_style = user.style
+        if payload.style:
+            clean_style = payload.style.strip().lower()
+            if clean_style in STYLE_LABELS:
+                await core.db.set_style(user.id, clean_style)
+                active_style = clean_style
         greeting = (
             "Hello! I am here listening. Feel free to share whatever is on your mind. (Web trial is in Single Session mode — ending will produce an emotional summary card for you.)"
-            if (user.lang == "en" or payload.lang == "en")
+            if effective_lang == "en"
             else "你好呀，我喺度聽緊。今日有咩事令你覺得辛苦或想傾吓？隨時打字同我講。（網頁版為單次傾訴模式，結束時會為你總結一張專屬情緒小結卡片）。"
         )
-        return {"ok": True, "greeting": greeting, "user_id": user.id, "lang": user.lang}
+        return {"ok": True, "greeting": greeting, "user_id": user.id, "lang": effective_lang, "style": active_style}
+
+    @api.post("/api/web/style")
+    async def web_style(payload: WebStylePayload) -> dict:
+        sid = payload.session_id.strip()
+        style = payload.style.strip().lower()
+        if not sid:
+            raise HTTPException(status_code=400, detail="Missing session_id")
+        if style not in STYLE_LABELS:
+            raise HTTPException(status_code=400, detail="Invalid style")
+        user = await core.db.get_user_by_platform("web", sid)
+        if user is None:
+            raise HTTPException(status_code=401, detail="請先驗證邀請碼開始試用。")
+        await core.db.set_style(user.id, style)
+        return {"ok": True, "style": style}
 
     @api.post("/api/web/chat")
     async def web_chat(payload: WebChatPayload) -> dict:
@@ -244,6 +273,12 @@ def create_api(settings: Settings, core: MindHarborCore) -> FastAPI:
             raise HTTPException(status_code=401, detail="請先驗證邀請碼開始試用。")
         if user.memory_mode != "session":
             await core.db.set_memory_mode(user.id, "session")
+        if payload.style:
+            clean_style = payload.style.strip().lower()
+            if clean_style in STYLE_LABELS and user.style != clean_style:
+                await core.db.set_style(user.id, clean_style)
+        if payload.lang in ("en", "zh") and user.lang != payload.lang:
+            await core.db.set_lang(user.id, payload.lang)
         resp = await core.handle_chat("web", sid, text, is_public=False, channel_scope="dm")
         return {"text": resp.text}
 
