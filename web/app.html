@@ -332,6 +332,235 @@
       }
     }
 
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/\u0000/g, "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function stripSummaryCardHeader(text) {
+      return String(text ?? "")
+        .replace(/^\s*📝\s*\*\*(?:單次情緒小結卡片|Session Summary Card)\*\*[^\n]*(?:\r?\n)*/u, "")
+        .trim();
+    }
+
+    function renderInlineMarkdown(line, variant = "bubble") {
+      let html = escapeHtml(line);
+      const codeTokens = [];
+
+      const codeClass =
+        variant === "card"
+          ? "rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[0.85em] text-amber-200"
+          : "rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-teal-200";
+      html = html.replace(/`([^`\n]+)`/g, (_, code) => {
+        const idx = codeTokens.length;
+        codeTokens.push(`<code class="${codeClass}">${code}</code>`);
+        return `\u0000CODE${idx}\u0000`;
+      });
+
+      const linkClass =
+        variant === "card"
+          ? "text-amber-300 underline decoration-amber-400/50 hover:text-amber-200"
+          : "text-teal-300 underline decoration-teal-400/50 hover:text-teal-200";
+      html = html.replace(/\[([^\]]+)\]\(((?:https?:\/\/|tel:)[^\s)]+)\)/g, (_, label, url) => {
+        const idx = codeTokens.length;
+        const isHttp = /^https?:\/\//i.test(url);
+        const extraAttrs = isHttp ? ' target="_blank" rel="noopener noreferrer"' : "";
+        codeTokens.push(`<a href="${url}" class="${linkClass}"${extraAttrs}>${label}</a>`);
+        return `\u0000CODE${idx}\u0000`;
+      });
+
+      const strongClass = variant === "card" ? "font-semibold text-amber-100" : "font-semibold text-white";
+      html = html.replace(/\*\*\*([^\s*](?:[^*\n]*?[^\s*])?)\*\*\*/g, `<strong class="${strongClass}"><em class="italic">$1</em></strong>`);
+      html = html.replace(/\*\*((?:(?!\*\*).)+?)\*\*/g, `<strong class="${strongClass}">$1</strong>`);
+      html = html.replace(/(^|[^\w])__([^_\n]+?)__(?=$|[^\w])/g, `$1<strong class="${strongClass}">$2</strong>`);
+      html = html.replace(/~~([^~\n]+?)~~/g, '<del class="line-through opacity-75">$1</del>');
+      html = html.replace(/(^|[^*])\*([^\s*](?:[^*\n]*?[^\s*])?)\*(?!\*)/g, '$1<em class="italic">$2</em>');
+      html = html.replace(/(^|[^\w])_([^\s_](?:[^_\n]*?[^\s_])?)_(?=$|[^\w])/g, '$1<em class="italic">$2</em>');
+
+      for (let pass = 0; pass < 2; pass++) {
+        html = html.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)] ?? "");
+      }
+      return html;
+    }
+
+    function renderMarkdown(rawText, variant = "bubble") {
+      const normalized = String(rawText ?? "").replace(/\u0000/g, "").replace(/\r\n?/g, "\n").trim();
+      if (!normalized) return "";
+
+      const lines = normalized.split("\n");
+      const blocks = [];
+      let para = [];
+      let listType = null;
+      let listStart = 1;
+      let listItems = [];
+      let quoteLines = [];
+      let inCode = false;
+      let codeLines = [];
+
+      const flushPara = () => {
+        if (!para.length) return;
+        blocks.push(`<p class="leading-relaxed">${para.map((l) => renderInlineMarkdown(l, variant)).join("<br />")}</p>`);
+        para = [];
+      };
+
+      const flushList = () => {
+        if (!listItems.length) return;
+        const tag = listType === "ol" ? "ol" : "ul";
+        const listClass =
+          listType === "ol"
+            ? "list-decimal pl-5 space-y-1.5 leading-relaxed"
+            : "list-disc pl-5 space-y-1.5 leading-relaxed";
+        const startAttr = listType === "ol" && listStart !== 1 ? ` start="${listStart}"` : "";
+        const itemsHtml = listItems
+          .map((itemLines) => `<li>${itemLines.map((l) => renderInlineMarkdown(l, variant)).join("<br />")}</li>`)
+          .join("");
+        blocks.push(`<${tag}${startAttr} class="${listClass}">${itemsHtml}</${tag}>`);
+        listType = null;
+        listStart = 1;
+        listItems = [];
+      };
+
+      const flushQuote = () => {
+        if (!quoteLines.length) return;
+        const quoteClass =
+          variant === "card"
+            ? "border-l-2 border-amber-400/60 pl-3 py-0.5 text-amber-100/90 space-y-1"
+            : "border-l-2 border-teal-400/60 pl-3 py-0.5 text-slate-300 space-y-1";
+        blocks.push(`<blockquote class="${quoteClass}">${quoteLines.map((l) => renderInlineMarkdown(l, variant)).join("<br />")}</blockquote>`);
+        quoteLines = [];
+      };
+
+      const preClass =
+        variant === "card"
+          ? "overflow-x-auto rounded-lg bg-slate-950/70 border border-amber-500/20 p-3 text-xs font-mono text-amber-100"
+          : "overflow-x-auto rounded-lg bg-slate-950/80 border border-slate-800 p-3 text-xs font-mono text-slate-200";
+
+      for (const rawLine of lines) {
+        const trimmed = rawLine.trim();
+
+        if (/^```/.test(trimmed)) {
+          if (inCode) {
+            blocks.push(`<pre class="${preClass}"><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+            inCode = false;
+            codeLines = [];
+          } else {
+            flushPara();
+            flushList();
+            flushQuote();
+            inCode = true;
+            codeLines = [];
+          }
+          continue;
+        }
+
+        if (inCode) {
+          codeLines.push(rawLine);
+          continue;
+        }
+
+        if (!trimmed) {
+          flushPara();
+          flushList();
+          flushQuote();
+          continue;
+        }
+
+        if (/^(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$/.test(trimmed)) {
+          flushPara();
+          flushList();
+          flushQuote();
+          const hrClass = variant === "card" ? "my-2.5 border-amber-500/25" : "my-2 border-slate-700/70";
+          blocks.push(`<hr class="${hrClass}" />`);
+          continue;
+        }
+
+        const headingMatch = trimmed.match(/^(#{1,6})\s+(.+?)(?:\s+#+)?$/);
+        if (headingMatch) {
+          flushPara();
+          flushList();
+          flushQuote();
+          const level = headingMatch[1].length;
+          const content = renderInlineMarkdown(headingMatch[2].trim(), variant);
+          let tag = "h5";
+          let hClass = variant === "card" ? "text-xs font-bold uppercase tracking-wide text-amber-200 pt-1" : "text-xs font-bold text-slate-200 pt-1";
+          if (level <= 2) {
+            tag = "h3";
+            hClass = variant === "card" ? "text-base font-bold text-amber-200 pt-1" : "text-base font-bold text-white pt-1";
+          } else if (level === 3) {
+            tag = "h4";
+            hClass = variant === "card" ? "text-sm font-bold text-amber-200 pt-1" : "text-sm font-bold text-teal-200 pt-1";
+          }
+          blocks.push(`<${tag} class="${hClass}">${content}</${tag}>`);
+          continue;
+        }
+
+        const quoteMatch = rawLine.match(/^\s*>\s?(.*)$/);
+        if (quoteMatch) {
+          flushPara();
+          flushList();
+          quoteLines.push(quoteMatch[1]);
+          continue;
+        }
+
+        const ulMatch = rawLine.match(/^\s*[-*•]\s+(.+)$/);
+        if (ulMatch) {
+          flushPara();
+          flushQuote();
+          if (listType !== "ul") {
+            flushList();
+            listType = "ul";
+          }
+          listItems.push([ulMatch[1]]);
+          continue;
+        }
+
+        const olMatch = rawLine.match(/^\s*(\d+)\.\s+(.+)$/);
+        if (olMatch) {
+          flushPara();
+          flushQuote();
+          if (listType !== "ol") {
+            flushList();
+            listType = "ol";
+            listStart = parseInt(olMatch[1], 10);
+          }
+          listItems.push([olMatch[2]]);
+          continue;
+        }
+
+        if (listItems.length > 0) {
+          listItems[listItems.length - 1].push(rawLine.trim());
+        } else if (quoteLines.length > 0) {
+          quoteLines.push(rawLine.trim());
+        } else {
+          para.push(rawLine);
+        }
+      }
+
+      if (inCode) {
+        blocks.push(`<pre class="${preClass}"><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+      }
+      flushPara();
+      flushList();
+      flushQuote();
+
+      if (variant === "card") {
+        while (blocks.length && blocks[0].startsWith("<hr ")) blocks.shift();
+        while (blocks.length && blocks[blocks.length - 1].startsWith("<hr ")) blocks.pop();
+      }
+
+      return blocks.join("");
+    }
+
+    function renderSummaryCard(rawText) {
+      const body = stripSummaryCardHeader(rawText) || String(rawText ?? "");
+      return renderMarkdown(body, "card");
+    }
+
     function renderMemories(items) {
       const list = document.getElementById("memoryList");
       if (!items.length) {
@@ -346,11 +575,11 @@
       list.innerHTML = items.map(m => `
         <div class="flex items-start justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
           <div>
-            <span class="inline-block rounded bg-teal-500/15 px-2 py-0.5 text-[11px] font-medium text-teal-300">${m.emotion_tag || tagFallback}</span>
-            <p class="mt-1.5 text-sm text-slate-200">${m.summary}</p>
-            <p class="mt-1 text-[11px] text-slate-500">${(m.created_at || "").slice(0, 10)} · ${dmNotice}</p>
+            <span class="inline-block rounded bg-teal-500/15 px-2 py-0.5 text-[11px] font-medium text-teal-300">${escapeHtml(m.emotion_tag || tagFallback)}</span>
+            <p class="mt-1.5 text-sm text-slate-200">${escapeHtml(m.summary || "")}</p>
+            <p class="mt-1 text-[11px] text-slate-500">${escapeHtml((m.created_at || "").slice(0, 10))} · ${dmNotice}</p>
           </div>
-          <button onclick="deleteMemoryItem(${m.id}, this)" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1">${delText}</button>
+          <button onclick="deleteMemoryItem(${Number(m.id)}, this)" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1">${delText}</button>
         </div>
       `).join("");
     }
@@ -464,7 +693,7 @@
           const card = document.createElement("div");
           card.className = "rounded-xl border border-amber-500/50 bg-amber-950/40 p-4 text-slate-100 space-y-2 leading-relaxed my-2 shadow-lg";
           const cardTitle = appLang === "en" ? "📝 Emotional Summary Card (Chat transcript safely wiped)" : "📝 單次情緒小結卡片（對話原文已安全清空）";
-          card.innerHTML = `<div class="text-xs font-bold text-amber-300 uppercase tracking-wide">${cardTitle}</div><div class="whitespace-pre-line text-sm text-slate-200 mt-1">${res.text}</div>`;
+          card.innerHTML = `<div class="text-xs font-bold text-amber-300 uppercase tracking-wide">${cardTitle}</div><div class="space-y-2.5 text-sm text-slate-200 mt-1 break-words">${renderSummaryCard(res.text)}</div>`;
           box.appendChild(card);
           box.parentElement.scrollTop = box.parentElement.scrollHeight;
         }
@@ -490,7 +719,7 @@
           const note = document.createElement("div");
           note.className = "rounded-xl border border-teal-500/40 bg-teal-950/40 p-3.5 text-xs text-teal-200 leading-relaxed my-2";
           const sub = appLang === "en" ? "Review or delete individual items anytime in the \"Memory\" tab below." : "可在下方「記憶管理」分頁查看或逐條刪除。";
-          note.innerHTML = `<strong>${res.text}</strong><div class="text-[11px] text-slate-400 mt-1">${sub}</div>`;
+          note.innerHTML = `<div class="space-y-1.5 font-medium break-words">${renderMarkdown(res.text, "bubble")}</div><div class="text-[11px] text-slate-400 mt-1">${sub}</div>`;
           box.appendChild(note);
           box.parentElement.scrollTop = box.parentElement.scrollHeight;
           syncMe();
@@ -553,11 +782,12 @@
       for (const item of history) {
         const div = document.createElement("div");
         if (item.role === "user") {
-          div.className = "ml-auto max-w-[82%] rounded-2xl rounded-tr-sm bg-teal-600 px-3.5 py-2.5 text-sm text-white";
+          div.className = "ml-auto max-w-[82%] rounded-2xl rounded-tr-sm bg-teal-600 px-3.5 py-2.5 text-sm text-white whitespace-pre-wrap break-words";
+          div.textContent = item.text;
         } else {
-          div.className = "max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-200 leading-relaxed";
+          div.className = "max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-200 leading-relaxed space-y-2 break-words";
+          div.innerHTML = renderMarkdown(item.text, "bubble");
         }
-        div.textContent = item.text;
         box.appendChild(div);
       }
       box.parentElement.scrollTop = box.parentElement.scrollHeight;
@@ -571,7 +801,7 @@
 
       // 1. User message
       const div = document.createElement("div");
-      div.className = "ml-auto max-w-[82%] rounded-2xl rounded-tr-sm bg-teal-600 px-3.5 py-2.5 text-sm text-white";
+      div.className = "ml-auto max-w-[82%] rounded-2xl rounded-tr-sm bg-teal-600 px-3.5 py-2.5 text-sm text-white whitespace-pre-wrap break-words";
       div.textContent = val;
       box.appendChild(div);
       saveLocalTurn("user", val);
@@ -595,8 +825,8 @@
         typingDiv.remove();
         if (res?.text) {
           const reply = document.createElement("div");
-          reply.className = "max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-200 leading-relaxed";
-          reply.textContent = res.text;
+          reply.className = "max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-200 leading-relaxed space-y-2 break-words";
+          reply.innerHTML = renderMarkdown(res.text, "bubble");
           box.appendChild(reply);
           saveLocalTurn("assistant", res.text);
           box.parentElement.scrollTop = box.parentElement.scrollHeight;
